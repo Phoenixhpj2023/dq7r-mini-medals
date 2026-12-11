@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《勇者斗恶龙7重制版》迷宫地图与宝物图文攻略（Steam大陆简体版）</title>
+  <script src="./tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8f6f1;
+      --card: #ffffff;
+      --foreground: #1c1917;
+      --muted-foreground: #57534e;
+      --border: #e7e2d8;
+      --card-border: #e7e2d8;
+      --primary: #b45309;
+      --primary-foreground: #ffffff;
+      --secondary: #f1ece2;
+      --secondary-foreground: #44403c;
+      --placeholder: #a8a29e;
+      --link: #b45309;
+    }
+    html.dark {
+      --background: #141210;
+      --card: #1e1b18;
+      --foreground: #f5f2ec;
+      --muted-foreground: #a8a29e;
+      --border: #332e29;
+      --card-border: #332e29;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+      --secondary: #292521;
+      --secondary-foreground: #e7e5e4;
+      --placeholder: #78716c;
+      --link: #fbbf24;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    .img-zoom { cursor: zoom-in; transition: transform 0.2s ease, opacity 0.2s ease; }
+    .img-zoom:hover { transform: scale(1.01); }
+    .item-row { transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+    .item-row.is-collected { opacity: 0.68; }
+    .item-row.is-collected:hover { opacity: 0.96; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 space-y-2.5">
+      <!-- Title & Save Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-sm font-bold shrink-0" aria-hidden="true">🗺️</span>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">《勇者斗恶龙7重制版》迷宫地图与宝物攻略</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Steam 大陆简体版</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span id="save-status" class="text-xs text-[var(--muted-foreground)] flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span>已自动保存</span>
+          </span>
+          <button id="btn-theme-toggle" type="button" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition" title="切换深色/浅色主题">🌓</button>
+          <button id="btn-copy-link" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition flex items-center gap-1" title="复制包含当前宝物进度的在线链接">
+            <span>🔗</span><span class="hidden sm:inline">复制进度链接</span><span class="sm:hidden">链接</span>
+          </button>
+          <button id="btn-open-sync" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition flex items-center gap-1">
+            <span>💾</span><span>存档管理</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold tabular-nums text-sm">总宝物进度：<span id="collected-count" class="text-amber-600 dark:text-amber-400">0</span> / <span id="total-count">0</span> 处</span>
+            <span id="collected-pct" class="text-[var(--muted-foreground)] tabular-nums">(0%)</span>
+          </div>
+          <div id="view-progress-hint" class="text-[var(--muted-foreground)] truncate max-w-full"></div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden border border-[var(--border)]/60">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Cross-page Nav & Main Dungeon Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 pt-0.5" aria-label="迷宫导航与页面切换">
+        <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition inline-flex items-center gap-1" title="返回全100枚小徽章攻略">
+          <span>★</span><span>小徽章攻略</span>
+        </a>
+        <span class="hidden sm:inline text-[var(--border)] select-none">|</span>
+        <div id="dungeon-tabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="主线迷宫切换"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Sub-view Tabs (Past / Present / Undersea City etc.) -->
+    <section id="subview-tabs-wrap" class="space-y-2.5">
+      <div id="subview-tabs" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="迷宫时期或分支切换"></div>
+
+      <!-- Active View Banner & Route Tips -->
+      <div id="view-banner" class="p-3.5 sm:p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="view-title" class="text-sm sm:text-base font-bold"></h2>
+              <span id="view-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-medium tabular-nums"></span>
+              <span id="view-era-badge" class="text-xs px-2 py-0.5 rounded-full font-medium"></span>
+            </div>
+            <p id="view-subtitle" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-check-view" type="button" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--secondary)] hover:opacity-85 border border-[var(--border)] whitespace-nowrap">本页全选</button>
+            <button id="btn-uncheck-view" type="button" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] text-[var(--muted-foreground)] whitespace-nowrap">取消全选</button>
+          </div>
+        </div>
+        <div id="view-callouts" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+      <div class="relative flex-1 min-w-0">
+        <input id="search-input" type="search" placeholder="搜索道具名、楼层或关键词（如：小徽章、石板、维京、龙爪、手环）..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40" />
+        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] pointer-events-none">🔍</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap transition">全部宝物</button>
+        <button data-filter="uncollected" class="filter-pill px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap transition">仅未收集</button>
+        <button data-filter="collected" class="filter-pill px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap transition">已收集</button>
+        <button data-filter="key" class="filter-pill px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap transition">★ 重点（徽章/石板/装备/种子）</button>
+      </div>
+    </section>
+
+    <!-- Floor Map Groups -->
+    <section id="maps-container" class="space-y-4"></section>
+
+    <!-- Footer Road Map Hint -->
+    <footer class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <strong class="text-[var(--foreground)]">当前覆盖主线迷宫（按剧情推进）：</strong>① 深山的塔（过去+现代，含【附】重制版海底都市精简版） → ② 世界第一高塔（现代）。后续迷宫（马德拉斯·瀑布壶洞窟、圣风之谷·黑云迷宫与利法族神殿等）可按剧情继续追加。
+      </div>
+      <a href="./index.html" class="text-[var(--link)] hover:underline whitespace-nowrap font-medium">★ 前往全 100 枚小徽章攻略 →</a>
+    </footer>
+  </main>
+
+  <!-- Lightbox Modal for Map Zoom -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="迷宫地图高清大图预览">
+    <div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 text-white mb-2 px-1">
+      <div class="min-w-0">
+        <div id="lb-title" class="text-sm sm:text-base font-bold truncate"></div>
+        <div id="lb-subtitle" class="text-xs text-stone-300 truncate"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="lb-zoom" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs transition">🔍 放大细节</button>
+        <button id="lb-prev" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm transition">‹ 上一张</button>
+        <button id="lb-next" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm transition">下一张 ›</button>
+        <button id="lb-close" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/80 hover:bg-red-500 text-xs sm:text-sm font-medium transition">关闭 Esc</button>
+      </div>
+    </div>
+    <div id="lb-scroll" class="relative w-full max-w-6xl max-h-[84vh] overflow-auto flex items-center justify-center p-1">
+      <img id="lb-img" src="" alt="" class="w-full max-w-5xl rounded-lg shadow-2xl border border-white/15 transition-all duration-200 cursor-zoom-in" />
+    </div>
+  </div>
+
+  <!-- Sync & Save Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="迷宫宝物存档管理与在线同步">
+    <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
+        <h3 class="text-base font-bold flex items-center gap-2"><span>💾</span> 在线保存与跨设备同步</h3>
+        <button id="sync-close" type="button" class="px-2 py-1 rounded-lg text-xs bg-[var(--secondary)] hover:opacity-80">关闭</button>
+      </div>
+      <div class="p-4 space-y-4 text-xs sm:text-sm max-h-[82vh] overflow-y-auto">
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 leading-relaxed text-xs">
+          <strong>实时自动保存：</strong>每次勾选宝物时，进度会立即保存在当前浏览器本地存储（与小徽章收集存档完全独立互不干扰），并自动编码进网址 <code class="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10">#m=...</code> 中。把带后缀的网址收藏进书签即可在线永久保留或跨设备无缝接续。
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="font-semibold block text-xs">1. 在线进度链接（推荐收藏书签 / 发送到手机或另一台电脑）</label>
+          <div class="flex gap-2">
+            <input id="sync-url-input" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono" />
+            <button id="sync-copy-url" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium whitespace-nowrap">复制链接</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="font-semibold block text-xs">2. 简短存档码（方便手记或恢复）</label>
+          <div class="flex gap-2">
+            <input id="sync-code-output" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono" />
+            <button id="sync-copy-code" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium whitespace-nowrap">复制</button>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <input id="sync-code-input" type="text" placeholder="粘贴 DQ7RM-... 存档码点击导入" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono" />
+            <button id="sync-apply-code" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-medium whitespace-nowrap hover:bg-amber-500">导入存档码</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1 border-t border-[var(--border)]">
+          <div class="font-semibold text-xs">3. JSON 文件备份 / 清空记录</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium hover:opacity-85">⬇️ 导出 JSON 备份</button>
+            <label class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium hover:opacity-85 cursor-pointer">
+              ⬆️ 从 JSON 恢复
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+            <button id="btn-reset-all" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-medium hover:bg-red-500/25 ml-auto">🗑️ 重置全部进度</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-stone-900 dark:bg-stone-100 text-stone-100 dark:text-stone-900 text-xs font-medium shadow-lg pointer-events-none"></div>
+
+  <script>
+    const DUNGEONS_DATA = [
+      {
+        id: "yamano_tower",
+        tabTitle: "🏰 迷宫一：深山的塔（荷梅里亚章）",
+        shortName: "深山的塔",
+        subviews: [
+          {
+            id: "yama_past",
+            tabTitle: "【过去】深山的塔（B1F～5F）",
+            title: "【过去】荷梅里亚周围 · 深山的塔",
+            era: "过去",
+            eraTone: "past",
+            subtitle: "在过去荷梅里亚镇旅店住一晚后，调查喷泉前出现的蓝色传送门即可直达深山的塔。建议先在塔外捡完小徽章后再进塔。",
+            callouts: [
+              {
+                tone: "warn",
+                title: "⚠️ 剧情推进前防漏与关键机制提醒",
+                points: [
+                  "塔外地面橙色闪光可直接拾取【小徽章 #55】（若遗漏可在小徽章页阶段四查看具体位置）。",
+                  "3楼东北小门锁着：必须与3楼东北边的少年对话，他才会帮你把门打开前往4楼；3楼还带有旅店与道具店（解决海底都市事件后消失）。",
+                  "登上5楼前务必先在女神像处存档！与南侧阳台的「老乐手」对话答应讨伐魔物会拿到【祈祷戒指】，随后大地会被洪水淹没一段时间。"
+                ]
+              },
+              {
+                tone: "info",
+                title: "⚔️ 宝箱 / 陷阱 / 石板提示",
+                points: [
+                  "1楼右下与2楼右下共有 2 个已开启的「空宝箱」，4楼西南上方也有 1 个「空宝箱」，地图上均已用 🚫 标出。",
+                  "2楼西侧宝箱必拿【维京人护帽】（防御+30 / 最大HP+5）；4楼左下宝箱为【世界树之露】。",
+                  "从2楼东侧码头乘船前往西南方发光水域，击败【古拉柯斯】退水后回到1楼传送门前，可获赠【红色神奇石板】（马德拉斯周围石板之一）。"
+                ]
+              }
+            ],
+            groups: [
+              {
+                id: "yp_b1_2",
+                title: "地下1楼 ～ 2楼（过去）",
+                img: "./assets/maps/yama_past_b1_2.png",
+                badge: "入口 / 1F / 2F / B1F",
+                routeTip: "1楼正门进入：中央有恢复用女神像，沿外圈北侧开宝箱拿【魔法圣水】，经左上楼梯 [C] 上2楼；2楼西侧楼梯 [D] 北边可拿【维京人护帽】。后续击败古拉柯斯返回时，在1楼中心传送阵旁从老乐手处领取【红色神奇石板】。",
+                traps: ["1楼东南角出口旁：空宝箱", "2楼南侧壁龛内：空宝箱"],
+                items: [
+                  { bit: 1, floor: "1楼", name: "魔法圣水", container: "宝箱", pos: "北侧正中走廊", keyItem: false },
+                  { bit: 2, floor: "2楼", name: "维京人护帽", container: "宝箱", pos: "西侧楼梯 [D] 北侧（防御+30 / HP+5）", keyItem: true, tag: "⚔️ 装备" },
+                  { bit: 13, floor: "1楼", name: "红色神奇石板", container: "剧情", pos: "击败古拉柯斯后，在1楼中央传送门前由老乐手赠予", keyItem: true, tag: "🔷 石板" }
+                ]
+              },
+              {
+                id: "yp_3_5",
+                title: "3楼 ～ 5楼（过去）",
+                img: "./assets/maps/yama_past_3_5.png",
+                badge: "3F 少年开门 / 5F 老乐手",
+                routeTip: "上3楼后先扫完西北房间的8个木桶，再去东北角和少年对话开启 [E] 上4楼的门；4楼先绕到左下拿【世界树之露】，再走中央楼梯 [F] 上5楼拿【魔力果实】并在女神像存档，最后往南走阳台触发老乐手剧情（获祈祷戒指 → 洪水淹没 → 原路返回2楼东侧乘船出塔）。",
+                traps: ["4楼西南侧上方宝箱：空宝箱（下方才是世界树之露）"],
+                items: [
+                  { bit: 3, floor: "3楼", name: "圣水", container: "木桶", pos: "西北角房间 8 连木桶内", keyItem: false },
+                  { bit: 4, floor: "3楼", name: "满月草", container: "木桶", pos: "西北角房间 8 连木桶内", keyItem: false },
+                  { bit: 5, floor: "3楼", name: "解毒草", container: "木桶", pos: "西北角房间 8 连木桶内", keyItem: false },
+                  { bit: 6, floor: "3楼", name: "魔法小瓶", container: "木桶", pos: "西北角房间 8 连木桶内", keyItem: false },
+                  { bit: 7, floor: "3楼", name: "上等药草 ×2", container: "木桶", pos: "西北角房间 8 连木桶内（共2桶）", keyItem: false },
+                  { bit: 8, floor: "3楼", name: "药草 ×2", container: "木桶", pos: "西北角房间 8 连木桶内（共2桶）", keyItem: false },
+                  { bit: 9, floor: "3楼", name: "魔法小瓶", container: "罐子", pos: "北侧旅店门外上方", keyItem: false },
+                  { bit: 10, floor: "4楼", name: "世界树之露", container: "宝箱", pos: "西南侧下方宝箱（上方为空箱）", keyItem: true, tag: "✨ 稀有恢复" },
+                  { bit: 11, floor: "5楼", name: "魔力果实", container: "罐子", pos: "西北角", keyItem: true, tag: "🌱 果实" },
+                  { bit: 12, floor: "5楼", name: "祈祷戒指", container: "剧情", pos: "与5楼南侧阳台老乐手对话答应讨伐魔物获得", keyItem: true, tag: "💍 饰品" }
+                ]
+              }
+            ]
+          },
+          {
+            id: "yama_pres",
+            tabTitle: "【现代】深山的塔（B1F～5F）",
+            title: "【现代】荷梅里亚周围 · 深山的塔",
+            era: "现代",
+            eraTone: "present",
+            subtitle: "解决过去的荷梅里亚后返回现代艾斯塔德岛东侧大陆进入。必须先到现代荷梅里亚镇北侧触发阿兹莫夫事件，并在他东南方的家中接取讨伐委托，才能进塔。",
+            callouts: [
+              {
+                tone: "warn",
+                title: "⚠️ 必看流程：先打地下1楼，否则3楼门打不开！",
+                points: [
+                  "进1楼后不要急着直接上2楼！务必先走南门附近的楼梯 [A] 下地下1楼，击败小BOSS「史莱姆王」（HP约670~700，推荐用封魔咒封住它的贝霍伊米）。",
+                  "战胜后「小史莱姆」会临时同行，后续上到3楼东北方紧锁的门前时它会帮你开锁。",
+                  "塔外东北面靠近崖边另有闪光【小徽章 #58】（须等后期拿到「飞行石」才可飞过去，前期先无视）。"
+                ]
+              },
+              {
+                tone: "info",
+                title: "⚔️ 陷阱与塔顶BOSS「空龙」攻略",
+                points: [
+                  "陷阱警戒：地下1楼右侧罐子是【罐子怪】，2楼西侧宝箱是【食人箱】，2楼/4楼东侧通路标「穴」处为塌陷落穴，请贴着内侧或西侧绕行。",
+                  "5楼先去东北角罐子拿【小徽章 #59】，再在女神像恢复存档，南下阳台迎战【空龙】（HP约2200，火吐息伤害高，用巴依奇尔托/群防+贤者弗巴哈/冰刃或龙斩速战）。",
+                  "击败空龙直接拿到【深蓝神奇石板】，回现代荷梅里亚向阿兹莫夫报告还能打开镇上的地下仓库再拿1块红色石板！"
+                ]
+              }
+            ],
+            groups: [
+              {
+                id: "ypr_b1_2",
+                title: "地下1楼 ～ 2楼（现代）",
+                img: "./assets/maps/yama_pres_b1_2.png",
+                badge: "先下B1F打史莱姆王 / 避开食人箱",
+                routeTip: "1楼进门先拿东南角宝箱【400金币】，再从南侧楼梯 [A] 下B1F击败史莱姆王收「小史莱姆」同行，拿左侧罐子【生命果实】（勿碰右侧罐子怪！）；回到1楼北侧拿【史莱姆王冠】，从 [C] 上2楼拿南侧【生命之石】，避开西侧【食人箱】后从 [D] 上3楼。",
+                traps: ["地下1楼右侧罐子：罐子怪（魔物）", "2楼西侧楼梯上方宝箱：食人箱（魔物）", "2楼东侧通路：落穴"],
+                items: [
+                  { bit: 14, floor: "地下1楼", name: "生命果实", container: "罐子", pos: "击败史莱姆王后调查左上角左侧罐子（右侧为罐子怪）", keyItem: true, tag: "🌱 果实" },
+                  { bit: 15, floor: "1楼", name: "史莱姆王冠", container: "宝箱", pos: "北侧正中走廊", keyItem: true, tag: "⚔️ 装备" },
+                  { bit: 16, floor: "1楼", name: "400 金币", container: "宝箱", pos: "东南角靠入口内侧", keyItem: false },
+                  { bit: 17, floor: "2楼", name: "生命之石", container: "宝箱", pos: "南侧壁龛内（西侧箱子为食人箱勿开）", keyItem: false }
+                ]
+              },
+              {
+                id: "ypr_3_5",
+                title: "3楼 ～ 5楼（现代）",
+                img: "./assets/maps/yama_pres_3_5.png",
+                badge: "小徽章 #59 / 维京人铠甲 / 深蓝石板",
+                routeTip: "3楼扫完左上5木桶、北侧2罐与中央独立小房间内深处的2个罐子（含【魔力种子】），别忘了东南角的橙色闪光【魔法圣水】；由小史莱姆打开 [E] 门上4楼。4楼东侧有落穴，请从左侧绕行先开【精灵之药】【维京人铠甲】，再从东内侧罐子拿【熟练度种子】并上 [F] 到5楼。",
+                traps: ["4楼中右侧通路标「穴」：踩中会掉落下层，请先拿外侧罐子或绕西侧推进"],
+                items: [
+                  { bit: 18, floor: "3楼", name: "马粪 ×2", container: "木桶", pos: "西北角房间 5 连木桶内", keyItem: false },
+                  { bit: 19, floor: "3楼", name: "毒蛾之粉 ×2", container: "木桶", pos: "西北角房间 5 连木桶内", keyItem: false },
+                  { bit: 20, floor: "3楼", name: "上等药草", container: "木桶", pos: "西北角房间 5 连木桶内", keyItem: false },
+                  { bit: 21, floor: "3楼", name: "魔法小瓶", container: "罐子", pos: "北侧偏中 2 连罐内", keyItem: false },
+                  { bit: 22, floor: "3楼", name: "药草", container: "罐子", pos: "北侧偏中 2 连罐内", keyItem: false },
+                  { bit: 23, floor: "3楼", name: "魔力种子", container: "罐子", pos: "中央小房间最内侧罐子", keyItem: true, tag: "🌱 种子" },
+                  { bit: 24, floor: "3楼", name: "上等药草", container: "罐子", pos: "中央小房间最内侧罐子", keyItem: false },
+                  { bit: 25, floor: "3楼", name: "魔法圣水", container: "闪光", pos: "东南角小隔间橙色闪光", keyItem: false },
+                  { bit: 26, floor: "4楼", name: "精灵之药", container: "宝箱", pos: "西南侧上方宝箱", keyItem: true, tag: "✨ 稀有恢复" },
+                  { bit: 27, floor: "4楼", name: "维京人铠甲", container: "宝箱", pos: "西南侧下方宝箱", keyItem: true, tag: "⚔️ 装备" },
+                  { bit: 28, floor: "4楼", name: "熟练度种子", container: "罐子", pos: "中央靠右通路罐子（注意旁边落穴）", keyItem: true, tag: "🌱 种子" },
+                  { bit: 29, floor: "5楼", name: "小徽章 #59", container: "罐子", pos: "东北角角落罐子", keyItem: true, tag: "★ 小徽章" },
+                  { bit: 30, floor: "5楼", name: "深蓝神奇石板", container: "BOSS", pos: "击败5楼南侧阳台 BOSS「空龙」掉落", keyItem: true, tag: "🔷 石板" }
+                ]
+              }
+            ]
+          },
+          {
+            id: "kaitei",
+            tabTitle: "🌊 附：海底都市（重制版Boss通道）",
+            title: "【过去＆现代】荷梅里亚周围 · 海底都市（古拉柯斯之间）",
+            era: "过去 / 现代",
+            eraTone: "both",
+            subtitle: "重要变化提示：《勇者斗恶龙7重制版》大幅精简并删除了原作复杂的海底都市迷宫，改为一条单行通道直通古拉柯斯王座之间！以下附上过去与现代两张地图以便荷梅里亚章无缝通关。",
+            callouts: [
+              {
+                tone: "warn",
+                title: "🔒 现代古拉柯斯五世旁 2 个宝箱「前期打不开」！",
+                points: [
+                  "【过去】海底都市没有任何宝箱或道具，中途有女神像可存档；与古拉柯斯对话会先战3只海底幽灵（战后自动满血满蓝恢复），随后迎战【古拉柯斯】。",
+                  "【现代】击败古拉柯斯五世（HP约3200）即可拿到通关后使用的【银色神奇石板】（现在打完深山的塔顺路就能打，也可后期等级高了再来）。",
+                  "⚠️ 现代古拉柯斯五世左右两侧的 2 个宝箱（含小徽章 #60 与世界树之露）在当前阶段无法解锁，必须等到游戏终盘天地异变发生后回来与古拉柯斯五世对话才会开启！"
+                ]
+              },
+              {
+                tone: "info",
+                title: "⚔️ BOSS「古拉柯斯 / 五世」通用打法建议",
+                points: [
+                  "弱点：火系（美拉米/美拉佐玛）、基拉系与地系；对冰系有抗性，注意爆发阶段弱点可能切换或需要防御。",
+                  "推荐带群防（斯卡拉/巴依基尔托）与冰耐性饰品/防具，解毒草备齐（古拉柯斯五世会喷猛毒之雾）。"
+                ]
+              }
+            ],
+            groups: [
+              {
+                id: "kt_past",
+                title: "海底都市（过去 · 古拉柯斯之间）",
+                img: "./assets/maps/kaitei_past.png",
+                badge: "无宝箱 · 仅主线Boss战",
+                routeTip: "离开过去深山的塔2楼乘船向西南驶入发光旋涡即可进入。全程无岔路、无宝箱，中途有女神像，最深处连续击败3只海底幽灵与【古拉柯斯】后大水退去，返回深山的塔1楼即可。",
+                traps: [],
+                items: []
+              },
+              {
+                id: "kt_pres",
+                title: "海底都市（现代 · 古拉柯斯五世）",
+                img: "./assets/maps/kaitei_pres.png",
+                badge: "银色石板 + 终盘2宝箱",
+                routeTip: "现代从荷梅里亚镇附近乘船往西南海中光涡进入（去过一次后可用鲁拉飞抵）。击败古拉柯斯五世直接获【银色神奇石板】；身旁左右两个宝箱需等到终盘异变后再来对话解锁。",
+                traps: [],
+                items: [
+                  { bit: 31, floor: "古拉柯斯之间", name: "银色神奇石板", container: "BOSS", pos: "击败现代 BOSS「古拉柯斯五世」获得（通关后隐藏世界用）", keyItem: true, tag: "🔷 石板" },
+                  { bit: 32, floor: "古拉柯斯之间", name: "小徽章 #60", container: "宝箱", pos: "古拉柯斯五世左侧宝箱（⚠️ 需游戏终盘异变后对话才可打开）", keyItem: true, tag: "★ 小徽章 · 终盘" },
+                  { bit: 33, floor: "古拉柯斯之间", name: "世界树之露", container: "宝箱", pos: "古拉柯斯五世右侧宝箱（⚠️ 需游戏终盘异变后对话才可打开）", keyItem: true, tag: "✨ 终盘解锁" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "tallest_tower",
+        tabTitle: "🗼 迷宫二：世界第一高塔（现代）",
+        shortName: "世界第一高塔",
+        subviews: [
+          {
+            id: "sekai_pres",
+            tabTitle: "【现代】世界第一高塔（外观～9楼～塔顶）",
+            title: "【现代】荷梅里亚周围 · 世界第一高塔",
+            era: "现代",
+            eraTone: "present",
+            subtitle: "紧接荷梅里亚章后的下一座主线大型迷宫（仅现代存在，无过去篇）。塔内没有BOSS战，但共10层且5楼开始分叉极易迷路或漏拿7楼大量珍贵宝箱。",
+            callouts: [
+              {
+                tone: "warn",
+                title: "🔑 前置进入流程（必须完成这 3 步才能进塔）",
+                points: [
+                  "① 取真「魔法地毯」：拿到过去荷梅里亚的【人鱼之月】后，坐船前往福罗德东南海上的【梅泽雷村】找尼科拉，使用假魔毯后再给女仆看人鱼之月，调查教堂后隐藏楼梯取得真【魔法地毯】。",
+                  "② 收布鲁吉奥同行：回古兰艾斯塔德酒馆找汉达拉问「热石」去向，再飞往奥尔菲北边的【布鲁吉奥的宅第】（顺手拿1楼灰石板、3楼【魔法的钥匙】、2楼小徽章 #21），2楼对话后出宅第让他同行。",
+                  "③ 乘魔毯登塔：用鲁拉飞现代荷梅里亚，乘魔法地毯向西北先踩亮【徽章王之城】传送点，再继续飞往【世界第一高塔】即可打开大门。"
+                ]
+              },
+              {
+                tone: "info",
+                title: "🧭 5楼分叉「零遗漏」最省力走法",
+                points: [
+                  "5楼共 5 条上楼楼梯 [G / H / I / J / K]，建议按以下顺序走：先爬 [G] 去6楼B拿力量种子 → 原路回，再爬 [H] 去6楼C拿守护种子 → 原路回。",
+                  "接着走右下 [K] → 6楼E → [N] 到 7楼B 扫光【龙爪 / 500金币 / 灵巧种子 / 魔法圣水】共 4 个宝箱，再下 [P] → 8楼B → [R] → 9楼南侧大台阶前或走原路返回（也可从6/7/8楼带光圈处或台阶折返）。",
+                  "最后从 5楼走 [I] → 6楼D → [L] 到 7楼A 扫光【小徽章 #62 / 守护红宝石 / 制裁法杖 / 美加扎尔手环 / 世界树之露】等 7 个宝箱（⚠️ 躲开四角4只罐子怪！），然后走 [O] → 8楼A → [Q] → 9楼拿【生命果实】→ [S] 登塔顶！若走 [J]→[M] 会直接略过7楼直奔9楼。"
+                ]
+              }
+            ],
+            groups: [
+              {
+                id: "sk_out_2",
+                title: "外观 ～ 2楼（现代）",
+                img: "./assets/maps/sekai_out_2.png",
+                badge: "入口 / 1F / 2F",
+                routeTip: "外观进入大门 [A] 前外庭有一座女神像可用于恢复存档。1楼先扫左下【上等药草】、西侧突出房间【魔法小瓶】与北侧双宝箱【疾风头巾】【信仰种子】，再由 [B] 或 [C] 上2楼；2楼中北部先拿【药草】【生命之石】，东南角拿【魔力种子】，随后从中央 [D] 上3楼。",
+                traps: [],
+                items: [
+                  { bit: 34, floor: "1楼", name: "上等药草", container: "罐子", pos: "入口 [A] 左上方", keyItem: false },
+                  { bit: 35, floor: "1楼", name: "魔法小瓶", container: "罐子", pos: "西侧突出小房间内", keyItem: false },
+                  { bit: 36, floor: "1楼", name: "疾风头巾", container: "宝箱", pos: "最北侧走廊左侧宝箱", keyItem: true, tag: "⚔️ 装备" },
+                  { bit: 37, floor: "1楼", name: "信仰种子", container: "宝箱", pos: "最北侧走廊右侧宝箱", keyItem: true, tag: "🌱 种子" },
+                  { bit: 38, floor: "2楼", name: "药草", container: "罐子", pos: "中央偏北位置", keyItem: false },
+                  { bit: 39, floor: "2楼", name: "生命之石", container: "宝箱", pos: "中央偏北方形隔间内", keyItem: false },
+                  { bit: 40, floor: "2楼", name: "魔力种子", container: "宝箱", pos: "东南角小房间内", keyItem: true, tag: "🌱 种子" }
+                ]
+              },
+              {
+                id: "sk_3_5",
+                title: "3楼 ～ 5楼（现代）",
+                img: "./assets/maps/sekai_3_5.png",
+                badge: "小徽章 #61 / 5F 多路迷宫",
+                routeTip: "3楼中央有上下两处隔间宝箱，记得从两侧绕进去分别拿下【速度种子】与【小徽章 #61】，再从西侧 [E] 上4楼。4楼西北/东北两角各有罐子，上梯前有恢复女神像；经 [F] 到5楼后就是决定6～8楼分支的5处楼梯 [G / H / I / J / K]。",
+                traps: [],
+                items: [
+                  { bit: 41, floor: "3楼", name: "速度种子", container: "宝箱", pos: "中央下方小隔间宝箱", keyItem: true, tag: "🌱 种子" },
+                  { bit: 42, floor: "3楼", name: "小徽章 #61", container: "宝箱", pos: "中央上方小隔间宝箱", keyItem: true, tag: "★ 小徽章" },
+                  { bit: 43, floor: "4楼", name: "上等药草", container: "罐子", pos: "西北角墙边", keyItem: false },
+                  { bit: 44, floor: "4楼", name: "魔法小瓶", container: "罐子", pos: "东北角墙边", keyItem: false }
+                ]
+              },
+              {
+                id: "sk_6",
+                title: "6楼A ～ 6楼E（现代）",
+                img: "./assets/maps/sekai_6.png",
+                badge: "5条分支路线",
+                routeTip: "[G]→6楼B（底端【力量种子】，死胡同）；[H]→6楼C（底端【守护种子】，死胡同）；[I]→6楼D→[L]通往7楼A（宝藏主房间）；[K]→6楼E→[N]通往7楼B（含龙爪）；[J]→6楼A→[M]会跳过整个7楼直接去9楼。",
+                traps: [],
+                items: [
+                  { bit: 45, floor: "6楼B", name: "力量种子", container: "宝箱", pos: "从5楼 [G] 上来后走到最南端", keyItem: true, tag: "🌱 种子" },
+                  { bit: 46, floor: "6楼C", name: "守护种子", container: "宝箱", pos: "从5楼 [H] 上来后走到最南端", keyItem: true, tag: "🌱 种子" }
+                ]
+              },
+              {
+                id: "sk_7f",
+                title: "7楼A ＆ 7楼B（全塔核心宝库 · 现代）",
+                img: "./assets/maps/sekai_7f.png",
+                badge: "小徽章 #62 / 龙爪 / 制裁法杖 / 手环",
+                routeTip: "7楼A是全塔宝物最密集的一层，务必先拿中间三连箱【小徽章 #62 / 守护红宝石 / 美丽草】、左下双箱【魔力果实 / 美加扎尔手环】以及 [O] 旁两箱【世界树之露 / 制裁法杖】后，再由 [O] 去8楼A；⚠️ 7楼A四个角落的罐子全都是「罐子怪」，别手快全摔了！7楼B也有【龙爪 / 灵巧种子】等4个宝箱，别漏了通过 [K]→[N] 来拿。",
+                traps: [
+                  "7楼A 西北角罐子：罐子怪（魔物）",
+                  "7楼A 东北角上方两个罐子：罐子怪×2（魔物）",
+                  "7楼A 东南角罐子：罐子怪（魔物）"
+                ],
+                items: [
+                  { bit: 47, floor: "7楼A", name: "小徽章 #62", container: "宝箱", pos: "中央三连宝箱・最上方", keyItem: true, tag: "★ 小徽章" },
+                  { bit: 48, floor: "7楼A", name: "守护红宝石", container: "宝箱", pos: "中央三连宝箱・正中间", keyItem: true, tag: "💍 饰品" },
+                  { bit: 49, floor: "7楼A", name: "美丽草", container: "宝箱", pos: "中央三连宝箱・最下方", keyItem: true, tag: "🌱 属性草" },
+                  { bit: 50, floor: "7楼A", name: "世界树之露", container: "宝箱", pos: "西侧楼梯 [O] 旁・上方宝箱", keyItem: true, tag: "✨ 稀有恢复" },
+                  { bit: 51, floor: "7楼A", name: "制裁法杖", container: "宝箱", pos: "西侧楼梯 [O] 旁・下方宝箱", keyItem: true, tag: "⚔️ 武器" },
+                  { bit: 52, floor: "7楼A", name: "魔力果实", container: "宝箱", pos: "西南角双宝箱・左侧", keyItem: true, tag: "🌱 果实" },
+                  { bit: 53, floor: "7楼A", name: "美加扎尔手环", container: "宝箱", pos: "西南角双宝箱・右侧", keyItem: true, tag: "💍 饰品" },
+                  { bit: 54, floor: "7楼B", name: "500 金币", container: "宝箱", pos: "东侧中央楼梯 [N/P] 旁・上方宝箱", keyItem: false },
+                  { bit: 55, floor: "7楼B", name: "灵巧种子", container: "宝箱", pos: "东侧中央楼梯 [N/P] 旁・下方宝箱", keyItem: true, tag: "🌱 种子" },
+                  { bit: 56, floor: "7楼B", name: "龙爪", container: "宝箱", pos: "东侧西南靠内侧宝箱", keyItem: true, tag: "⚔️ 武器" },
+                  { bit: 57, floor: "7楼B", name: "魔法圣水", container: "宝箱", pos: "东侧最左下角宝箱", keyItem: false }
+                ]
+              },
+              {
+                id: "sk_8_top",
+                title: "8楼A / 8楼B ～ 9楼 ～ 塔顶（现代）",
+                img: "./assets/maps/sekai_8_top.png",
+                badge: "梅尔文入队 / 红色石板",
+                routeTip: "经 8楼A [O]→[Q] 或 8楼B [P]→[R] 都会汇聚到9楼（中央有女神像）。上 [S] 前一定要先往左上角隔间开最后一个宝箱【生命果实】！到塔顶后与布鲁吉奥对话收下「热石」并在祭坛使用唤醒英雄「梅尔文」，再次对话即可加入成为第5名伙伴并获赠【红色神奇石板】（解锁后续马德拉斯）。下塔时直接从高处外沿跳落即可快速回到1楼。",
+                traps: [],
+                items: [
+                  { bit: 58, floor: "9楼", name: "生命果实", container: "宝箱", pos: "西北角楼梯 [S] 左侧尽头", keyItem: true, tag: "🌱 果实" },
+                  { bit: 59, floor: "塔顶", name: "红色神奇石板", container: "剧情", pos: "使用热石唤醒梅尔文并对话使其入队后获得", keyItem: true, tag: "🔷 石板" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "dq7r_dungeon_maps_v1";
+    const UI_KEY = "dq7r_dungeon_maps_ui_v1";
+
+    // Build flat lookup & maxBit dynamically so future dungeons remain save-compatible
+    const ALL_ITEMS = [];
+    const ITEM_BY_BIT = new Map();
+    for (const d of DUNGEONS_DATA) {
+      for (const sv of d.subviews) {
+        for (const g of sv.groups) {
+          for (const it of g.items) {
+            ALL_ITEMS.push({ ...it, dungeonId: d.id, subviewId: sv.id, groupId: g.id });
+            ITEM_BY_BIT.set(it.bit, it);
+          }
+        }
+      }
+    }
+    const TOTAL_ITEMS = ALL_ITEMS.length;
+    const MAX_BIT = Math.max(64, ...ALL_ITEMS.map(x => x.bit));
+    const MIN_BYTES = Math.ceil(MAX_BIT / 8);
+
+    let collected = new Set();
+    let uiState = {
+      dungeonId: DUNGEONS_DATA[0].id,
+      subviewByDungeon: {
+        yamano_tower: "yama_past",
+        tallest_tower: "sekai_pres"
+      },
+      filter: "all",
+      search: ""
+    };
+
+    let lbGroups = [];
+    let lbIndex = 0;
+    let lbZoomed = false;
+    let toastTimer = null;
+
+    function encodeBitmask(set) {
+      const topBit = set.size ? Math.max(MAX_BIT, ...set) : MAX_BIT;
+      const byteLen = Math.max(MIN_BYTES, Math.ceil(topBit / 8));
+      const bytes = new Uint8Array(byteLen);
+      for (const bit of set) {
+        if (bit >= 1 && bit <= byteLen * 8) {
+          const idx = bit - 1;
+          bytes[idx >> 3] |= (1 << (idx & 7));
+        }
+      }
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeBitmask(raw) {
+      if (!raw || typeof raw !== "string") return null;
+      let clean = raw.trim();
+      if (clean.startsWith("DQ7RM-")) clean = clean.slice(6);
+      if (clean.includes("#m=")) clean = clean.split("#m=").pop();
+      clean = clean.split("&")[0].trim();
+      if (!clean || !/^[A-Za-z0-9\-_]+$/.test(clean)) return null;
+      try {
+        const b64 = clean.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((clean.length + 3) % 4);
+        const bin = atob(b64);
+        if (bin.length < 1 || bin.length > 64) return null;
+        const out = new Set();
+        for (let i = 0; i < bin.length; i++) {
+          const byte = bin.charCodeAt(i);
+          for (let b = 0; b < 8; b++) {
+            if (byte & (1 << b)) {
+              const bit = i * 8 + b + 1;
+              if (ITEM_BY_BIT.has(bit)) out.add(bit);
+            }
+          }
+        }
+        return out;
+      } catch {
+        return null;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function saveProgress(toastMsg) {
+      try {
+        const payload = {
+          v: 1,
+          updatedAt: Date.now(),
+          collected: [...collected].sort((a, b) => a - b)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const code = encodeBitmask(collected);
+        try {
+          history.replaceState(null, "", "#m=" + code);
+        } catch {}
+        const st = document.getElementById("save-status");
+        if (st) {
+          st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>已自动保存</span>';
+        }
+        if (toastMsg) showToast(toastMsg);
+      } catch (e) {
+        console.warn("Save failed:", e);
+      }
+    }
+
+    function saveUiState() {
+      try {
+        localStorage.setItem(UI_KEY, JSON.stringify(uiState));
+      } catch {}
+    }
+
+    function loadProgress() {
+      // 1. Check UI state
+      try {
+        const savedUi = JSON.parse(localStorage.getItem(UI_KEY) || "null");
+        if (savedUi && typeof savedUi === "object") {
+          if (DUNGEONS_DATA.some(d => d.id === savedUi.dungeonId)) uiState.dungeonId = savedUi.dungeonId;
+          if (savedUi.subviewByDungeon) Object.assign(uiState.subviewByDungeon, savedUi.subviewByDungeon);
+        }
+      } catch {}
+
+      // 2. Priority: URL hash -> localStorage
+      const hash = window.location.hash || "";
+      if (hash.includes("m=")) {
+        const decoded = decodeBitmask(hash.split("m=")[1]);
+        if (decoded) {
+          collected = decoded;
+          saveProgress(`已从进度链接载入 ${collected.size} 处宝物记录`);
+          return;
+        }
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.collected)) {
+          collected = new Set(saved.collected.filter(n => Number.isInteger(n) && ITEM_BY_BIT.has(n)));
+          if (collected.size > 0) {
+            try { history.replaceState(null, "", "#m=" + encodeBitmask(collected)); } catch {}
+          }
+        }
+      } catch {}
+    }
+
+    function getActiveDungeon() {
+      return DUNGEONS_DATA.find(d => d.id === uiState.dungeonId) || DUNGEONS_DATA[0];
+    }
+
+    function getActiveSubview() {
+      const d = getActiveDungeon();
+      const svId = uiState.subviewByDungeon[d.id];
+      return d.subviews.find(s => s.id === svId) || d.subviews[0];
+    }
+
+    function countSubview(sv) {
+      let total = 0, done = 0;
+      for (const g of sv.groups) {
+        for (const it of g.items) {
+          total++;
+          if (collected.has(it.bit)) done++;
+        }
+      }
+      return { done, total };
+    }
+
+    function countDungeon(d) {
+      let total = 0, done = 0;
+      for (const sv of d.subviews) {
+        const c = countSubview(sv);
+        total += c.total;
+        done += c.done;
+      }
+      return { done, total };
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function containerIcon(c) {
+      switch (c) {
+        case "宝箱": return "🧰";
+        case "罐子": return "🏺";
+        case "木桶": return "🛢️";
+        case "闪光": return "✨";
+        case "BOSS": return "👹";
+        case "剧情": return "💬";
+        default: return "📦";
+      }
+    }
+
+    function renderHeaderStats() {
+      const done = collected.size;
+      const pct = TOTAL_ITEMS ? Math.round((done / TOTAL_ITEMS) * 100) : 0;
+      document.getElementById("collected-count").textContent = done;
+      document.getElementById("total-count").textContent = TOTAL_ITEMS;
+      document.getElementById("collected-pct").textContent = `(${pct}%)`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+
+      const d = getActiveDungeon();
+      const sv = getActiveSubview();
+      const dC = countDungeon(d);
+      const svC = countSubview(sv);
+      document.getElementById("view-progress-hint").textContent =
+        `${d.shortName}：${dC.done}/${dC.total} · 当前视图：${svC.done}/${svC.total}`;
+    }
+
+    function renderDungeonTabs() {
+      const wrap = document.getElementById("dungeon-tabs");
+      wrap.innerHTML = DUNGEONS_DATA.map(d => {
+        const active = d.id === uiState.dungeonId;
+        const c = countDungeon(d);
+        const cls = active
+          ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm"
+          : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]";
+        return `<button type="button" data-dungeon-id="${d.id}" role="tab" aria-selected="${active}" class="dungeon-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border transition flex items-center gap-1.5 ${cls}">
+          <span>${esc(d.tabTitle)}</span>
+          <span class="text-[11px] px-1.5 py-0.2 rounded-full ${active ? "bg-white/20 text-white" : "bg-[var(--secondary)] text-[var(--muted-foreground)]"} tabular-nums">${c.done}/${c.total}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderSubviewAndBanner() {
+      const d = getActiveDungeon();
+      const sv = getActiveSubview();
+      const tabsEl = document.getElementById("subview-tabs");
+
+      tabsEl.innerHTML = d.subviews.map(s => {
+        const active = s.id === sv.id;
+        const c = countSubview(s);
+        const cls = active
+          ? "bg-amber-600 text-white border-amber-600 shadow-sm"
+          : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]";
+        return `<button type="button" data-subview-id="${s.id}" role="tab" aria-selected="${active}" class="subview-tab px-3 py-1.5 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 ${cls}">
+          <span>${esc(s.tabTitle)}</span>
+          <span class="text-[11px] px-1.5 rounded-full ${active ? "bg-white/20 text-white" : "bg-[var(--secondary)] text-[var(--muted-foreground)]"} tabular-nums">${c.done}/${c.total}</span>
+        </button>`;
+      }).join("");
+
+      const svCount = countSubview(sv);
+      document.getElementById("view-title").textContent = sv.title;
+      document.getElementById("view-count-badge").textContent = svCount.total
+        ? `已收集 ${svCount.done} / ${svCount.total} 处`
+        : "纯剧情 / Boss通道";
+
+      const eraBadge = document.getElementById("view-era-badge");
+      eraBadge.textContent = sv.era;
+      if (sv.eraTone === "past") {
+        eraBadge.className = "text-xs px-2 py-0.5 rounded-full font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25";
+      } else if (sv.eraTone === "present") {
+        eraBadge.className = "text-xs px-2 py-0.5 rounded-full font-medium bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25";
+      } else {
+        eraBadge.className = "text-xs px-2 py-0.5 rounded-full font-medium bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25";
+      }
+
+      document.getElementById("view-subtitle").textContent = sv.subtitle;
+
+      const calloutsEl = document.getElementById("view-callouts");
+      calloutsEl.innerHTML = sv.callouts.map(c => {
+        const isWarn = c.tone === "warn";
+        const boxCls = isWarn
+          ? "bg-amber-500/10 border-amber-500/30"
+          : "bg-[var(--background)] border-[var(--border)]";
+        const titleCls = isWarn
+          ? "text-amber-700 dark:text-amber-300"
+          : "text-[var(--foreground)]";
+        return `<div class="p-3 rounded-xl border ${boxCls} space-y-1.5">
+          <div class="text-xs sm:text-sm font-bold ${titleCls}">${esc(c.title)}</div>
+          <ul class="text-xs text-[var(--muted-foreground)] space-y-1 list-disc pl-4 leading-relaxed">
+            ${c.points.map(pt => `<li>${esc(pt)}</li>`).join("")}
+          </ul>
+        </div>`;
+      }).join("");
+
+      const bulkBtns = [document.getElementById("btn-check-view"), document.getElementById("btn-uncheck-view")];
+      bulkBtns.forEach(b => b.classList.toggle("hidden", svCount.total === 0));
+    }
+
+    function renderFilterPills() {
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        const active = btn.dataset.filter === uiState.filter;
+        btn.className = "filter-pill px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap transition " + (
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium"
+            : "bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:bg-[var(--secondary)]"
+        );
+      });
+    }
+
+    function itemMatches(it) {
+      const isCol = collected.has(it.bit);
+      if (uiState.filter === "uncollected" && isCol) return false;
+      if (uiState.filter === "collected" && !isCol) return false;
+      if (uiState.filter === "key" && !it.keyItem) return false;
+      const q = uiState.search.trim().toLowerCase();
+      if (!q) return true;
+      const hay = `${it.floor} ${it.name} ${it.container} ${it.pos} ${it.tag || ""}`.toLowerCase();
+      return hay.includes(q);
+    }
+
+    function renderMaps() {
+      const sv = getActiveSubview();
+      const container = document.getElementById("maps-container");
+      lbGroups = sv.groups;
+
+      container.innerHTML = sv.groups.map((g, gIdx) => {
+        const totalInGroup = g.items.length;
+        const doneInGroup = g.items.filter(it => collected.has(it.bit)).length;
+        const filteredItems = g.items.filter(itemMatches);
+
+        const trapsHtml = g.traps && g.traps.length
+          ? `<div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+               <div class="font-semibold flex items-center gap-1"><span>🚫</span> 陷阱 / 空宝箱提醒</div>
+               <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">
+                 ${g.traps.map(t => `<li>${esc(t)}</li>`).join("")}
+               </ul>
+             </div>`
+          : "";
+
+        let itemsHtml = "";
+        if (totalInGroup === 0) {
+          itemsHtml = `<div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed text-center">
+            本层/本区域没有可拾取的宝箱、罐子或地面道具，沿单行道前往最深处触发 BOSS 战即可。
+          </div>`;
+        } else if (filteredItems.length === 0) {
+          itemsHtml = `<div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] text-center">
+            当前筛选条件下该楼层无匹配宝物。
+          </div>`;
+        } else {
+          itemsHtml = `<div class="space-y-1.5">
+            ${filteredItems.map(it => {
+              const isCol = collected.has(it.bit);
+              const rowCls = isCol
+                ? "is-collected bg-[var(--background)]/70 border-emerald-500/35"
+                : "bg-[var(--background)] border-[var(--border)] hover:border-amber-500/50";
+              const tagBadge = it.tag
+                ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-medium ${
+                    it.tag.includes("小徽章")
+                      ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/35"
+                      : it.tag.includes("石板")
+                        ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30"
+                        : it.tag.includes("装备") || it.tag.includes("武器") || it.tag.includes("饰品")
+                          ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/25"
+                          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                  }">${esc(it.tag)}</span>`
+                : "";
+              const linkToMedal = it.name.includes("小徽章 #")
+                ? `<a href="./index.html" class="text-[11px] text-[var(--link)] hover:underline ml-1" title="去小徽章收集页同步打勾">去徽章页 ↗</a>`
+                : "";
+              return `<div class="item-row rounded-lg border p-2.5 flex items-start gap-2.5 ${rowCls}">
+                <button type="button" data-toggle-bit="${it.bit}" aria-pressed="${isCol}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-xs font-bold transition ${
+                  isCol
+                    ? "bg-emerald-600 border-emerald-600 text-white"
+                    : "bg-[var(--card)] border-[var(--border)] text-transparent hover:border-amber-500"
+                }" title="点击标记已拿到/未拿到">✓</button>
+                <div class="min-w-0 flex-1 space-y-0.5 cursor-pointer" data-toggle-bit="${it.bit}">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(it.floor)}</span>
+                    <span class="text-xs sm:text-sm font-bold ${isCol ? "line-through text-[var(--muted-foreground)]" : "text-[var(--foreground)]"}">${containerIcon(it.container)} ${esc(it.name)}</span>
+                    ${tagBadge}
+                    ${linkToMedal}
+                  </div>
+                  <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] leading-snug">
+                    <span class="font-medium">${esc(it.container)}</span> · ${esc(it.pos)}
+                  </div>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>`;
+        }
+
+        return `<article class="fade-in rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--secondary)]/45">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm sm:text-base font-bold">${esc(g.title)}</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(g.badge)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${totalInGroup > 0
+                ? `<span class="text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full ${doneInGroup === totalInGroup ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"}">${doneInGroup} / ${totalInGroup}</span>`
+                : `<span class="text-xs text-[var(--muted-foreground)]">无宝箱列表</span>`
+              }
+              <button type="button" data-open-lb="${gIdx}" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition">🔍 放大地图</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+            <!-- Map Image Column -->
+            <div class="xl:col-span-7 space-y-2.5">
+              <div class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-stone-950/5 dark:bg-black/30">
+                <img src="${esc(g.img)}" alt="${esc(sv.title + " " + g.title)}" data-open-lb="${gIdx}" loading="lazy" class="img-zoom w-full h-auto block" />
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+                <strong class="text-[var(--foreground)]">🧭 走法指引：</strong>${esc(g.routeTip)}
+                <span class="text-[11px] opacity-80 ml-1">（点击地图可全屏放大对照）</span>
+              </div>
+              ${trapsHtml}
+            </div>
+
+            <!-- Treasure Checklist Column -->
+            <div class="xl:col-span-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] px-0.5">
+                <span class="font-semibold text-[var(--foreground)]">📦 本图宝物与获取清单</span>
+                <span>点击条目即可打勾保存</span>
+              </div>
+              ${itemsHtml}
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function openLightbox(idx) {
+      if (!lbGroups.length) return;
+      lbIndex = (idx + lbGroups.length) % lbGroups.length;
+      lbZoomed = false;
+      updateLightbox();
+      document.getElementById("lightbox").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function updateLightbox() {
+      const g = lbGroups[lbIndex];
+      const sv = getActiveSubview();
+      document.getElementById("lb-title").textContent = `${sv.title} · ${g.title}`;
+      document.getElementById("lb-subtitle").textContent = `${g.badge}（${lbIndex + 1} / ${lbGroups.length}）`;
+      const img = document.getElementById("lb-img");
+      img.src = g.img;
+      img.alt = `${sv.title} ${g.title}`;
+      applyLbZoom();
+      document.getElementById("lb-prev").disabled = lbGroups.length <= 1;
+      document.getElementById("lb-next").disabled = lbGroups.length <= 1;
+    }
+
+    function applyLbZoom() {
+      const img = document.getElementById("lb-img");
+      const btn = document.getElementById("lb-zoom");
+      if (lbZoomed) {
+        img.className = "max-w-none w-[1150px] sm:w-[1400px] rounded-lg shadow-2xl border border-white/15 cursor-zoom-out";
+        btn.textContent = "🗗 适应屏幕";
+      } else {
+        img.className = "w-full max-w-5xl rounded-lg shadow-2xl border border-white/15 cursor-zoom-in";
+        btn.textContent = "🔍 放大细节";
+      }
+    }
+
+    function openSyncModal() {
+      const code = encodeBitmask(collected);
+      document.getElementById("sync-url-input").value = window.location.href.split("#")[0] + "#m=" + code;
+      document.getElementById("sync-code-output").value = "DQ7RM-" + code;
+      document.getElementById("sync-code-input").value = "";
+      document.getElementById("sync-modal").classList.remove("hidden");
+    }
+
+    function closeSyncModal() {
+      document.getElementById("sync-modal").classList.add("hidden");
+    }
+
+    async function copyText(str, okMsg) {
+      try {
+        await navigator.clipboard.writeText(str);
+        showToast(okMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(okMsg);
+      }
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderDungeonTabs();
+      renderSubviewAndBanner();
+      renderFilterPills();
+      renderMaps();
+    }
+
+    function bindEvents() {
+      // Main dungeon tab click
+      document.getElementById("dungeon-tabs").addEventListener("click", e => {
+        const btn = e.target.closest("[data-dungeon-id]");
+        if (!btn) return;
+        uiState.dungeonId = btn.dataset.dungeonId;
+        saveUiState();
+        renderAll();
+      });
+
+      // Subview tab click
+      document.getElementById("subview-tabs").addEventListener("click", e => {
+        const btn = e.target.closest("[data-subview-id]");
+        if (!btn) return;
+        uiState.subviewByDungeon[uiState.dungeonId] = btn.dataset.subviewId;
+        saveUiState();
+        renderAll();
+      });
+
+      // Bulk check/uncheck current view
+      document.getElementById("btn-check-view").addEventListener("click", () => {
+        const sv = getActiveSubview();
+        let n = 0;
+        for (const g of sv.groups) {
+          for (const it of g.items) {
+            collected.add(it.bit);
+            n++;
+          }
+        }
+        saveProgress(`已勾选本页全部 ${n} 处宝物`);
+        renderAll();
+      });
+
+      document.getElementById("btn-uncheck-view").addEventListener("click", () => {
+        const sv = getActiveSubview();
+        for (const g of sv.groups) {
+          for (const it of g.items) collected.delete(it.bit);
+        }
+        saveProgress("已取消勾选本页全部宝物");
+        renderAll();
+      });
+
+      // Filters & Search
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          uiState.filter = btn.dataset.filter;
+          renderFilterPills();
+          renderMaps();
+        });
+      });
+
+      document.getElementById("search-input").addEventListener("input", e => {
+        uiState.search = e.target.value;
+        renderMaps();
+      });
+
+      // Map items toggle + Lightbox trigger (delegated)
+      document.getElementById("maps-container").addEventListener("click", e => {
+        if (e.target.closest("a")) return;
+        const toggleEl = e.target.closest("[data-toggle-bit]");
+        if (toggleEl) {
+          const bit = Number(toggleEl.dataset.toggleBit);
+          if (collected.has(bit)) collected.delete(bit);
+          else collected.add(bit);
+          saveProgress();
+          renderAll();
+          return;
+        }
+        const lbTrigger = e.target.closest("[data-open-lb]");
+        if (lbTrigger) {
+          openLightbox(Number(lbTrigger.dataset.openLb));
+        }
+      });
+
+      // Lightbox controls
+      document.getElementById("lb-close").addEventListener("click", closeLightbox);
+      document.getElementById("lightbox").addEventListener("click", e => {
+        if (e.target.id === "lightbox" || e.target.id === "lb-scroll") closeLightbox();
+      });
+      document.getElementById("lb-zoom").addEventListener("click", () => {
+        lbZoomed = !lbZoomed;
+        applyLbZoom();
+      });
+      document.getElementById("lb-img").addEventListener("click", () => {
+        lbZoomed = !lbZoomed;
+        applyLbZoom();
+      });
+      document.getElementById("lb-prev").addEventListener("click", () => {
+        lbZoomed = false;
+        lbIndex = (lbIndex - 1 + lbGroups.length) % lbGroups.length;
+        updateLightbox();
+      });
+      document.getElementById("lb-next").addEventListener("click", () => {
+        lbZoomed = false;
+        lbIndex = (lbIndex + 1) % lbGroups.length;
+        updateLightbox();
+      });
+      document.addEventListener("keydown", e => {
+        if (document.getElementById("lightbox").classList.contains("hidden")) return;
+        if (e.key === "Escape") closeLightbox();
+        else if (e.key === "ArrowLeft" && lbGroups.length > 1) {
+          lbZoomed = false;
+          lbIndex = (lbIndex - 1 + lbGroups.length) % lbGroups.length;
+          updateLightbox();
+        } else if (e.key === "ArrowRight" && lbGroups.length > 1) {
+          lbZoomed = false;
+          lbIndex = (lbIndex + 1) % lbGroups.length;
+          updateLightbox();
+        }
+      });
+
+      // Sync & Backup modal
+      document.getElementById("btn-copy-link").addEventListener("click", () => {
+        const url = window.location.href.split("#")[0] + "#m=" + encodeBitmask(collected);
+        copyText(url, "✓ 已复制带宝物进度的在线链接！");
+      });
+      document.getElementById("btn-open-sync").addEventListener("click", openSyncModal);
+      document.getElementById("sync-close").addEventListener("click", closeSyncModal);
+      document.getElementById("sync-modal").addEventListener("click", e => {
+        if (e.target.id === "sync-modal") closeSyncModal();
+      });
+      document.getElementById("sync-copy-url").addEventListener("click", () => {
+        copyText(document.getElementById("sync-url-input").value, "✓ 已复制在线进度链接！");
+      });
+      document.getElementById("sync-copy-code").addEventListener("click", () => {
+        copyText(document.getElementById("sync-code-output").value, "✓ 已复制迷宫存档码！");
+      });
+      document.getElementById("sync-apply-code").addEventListener("click", () => {
+        const decoded = decodeBitmask(document.getElementById("sync-code-input").value);
+        if (!decoded) {
+          showToast("存档码格式无效，请检查后重试");
+          return;
+        }
+        collected = decoded;
+        saveProgress(`✓ 已导入存档（共 ${collected.size} 处宝物）`);
+        renderAll();
+        closeSyncModal();
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const payload = {
+          game: "DRAGON QUEST VII Reimagined - Dungeon Maps",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          count: collected.size,
+          collected: [...collected].sort((a, b) => a - b),
+          code: "DQ7RM-" + encodeBitmask(collected)
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `dq7r_dungeon_maps_${collected.size}of${TOTAL_ITEMS}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("✓ 已导出 JSON 备份文件");
+      });
+
+      document.getElementById("input-import-json").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const obj = JSON.parse(String(reader.result));
+            const arr = Array.isArray(obj) ? obj : obj.collected;
+            if (!Array.isArray(arr)) throw new Error("invalid");
+            collected = new Set(arr.filter(n => Number.isInteger(n) && ITEM_BY_BIT.has(n)));
+            saveProgress(`✓ 已恢复备份（共 ${collected.size} 处宝物）`);
+            renderAll();
+            closeSyncModal();
+          } catch {
+            showToast("JSON 文件格式无效");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btn-reset-all").addEventListener("click", () => {
+        if (!confirm("确定要清空全部迷宫宝物收集记录吗？此操作不影响小徽章页面存档。")) return;
+        collected.clear();
+        saveProgress("已清空全部迷宫宝物进度");
+        renderAll();
+        closeSyncModal();
+      });
+    }
+
+    // Theme init & toggle (shared dq7r_theme with index.html)
+    (function initTheme() {
+      const saved = localStorage.getItem("dq7r_theme");
+      const preferDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (saved === "dark" || (!saved && preferDark)) {
+        document.documentElement.classList.add("dark");
+      }
+      const btn = document.getElementById("btn-theme-toggle");
+      if (btn) {
+        const syncIcon = () => { btn.textContent = document.documentElement.classList.contains("dark") ? "☀️" : "🌙"; };
+        syncIcon();
+        btn.addEventListener("click", () => {
+          document.documentElement.classList.toggle("dark");
+          localStorage.setItem("dq7r_theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+          syncIcon();
+        });
+      }
+    })();
+
+    // Init
+    loadProgress();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
