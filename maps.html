@@ -129,7 +129,7 @@
     <!-- Search & Filter Bar -->
     <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
       <div class="relative flex-1 min-w-0">
-        <input id="search-input" type="search" placeholder="搜索道具名、楼层或关键词（如：小徽章、石板、维京、龙爪、手环）..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40" />
+        <input id="search-input" type="search" placeholder="搜索道具名、楼层或关键词（如：小徽章、石板、穿刺耳环、怪物之心、雷鸣法杖、白银锁甲）..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40" />
         <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] pointer-events-none">🔍</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
@@ -146,7 +146,7 @@
     <!-- Footer Road Map Hint -->
     <footer class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
-        <strong class="text-[var(--foreground)]">当前覆盖主线迷宫（按剧情推进）：</strong>① 深山的塔（过去+现代，含【附】重制版海底都市精简版） → ② 世界第一高塔（现代）。后续迷宫（马德拉斯·瀑布壶洞窟、圣风之谷·黑云迷宫与利法族神殿等）可按剧情继续追加。
+        <strong class="text-[var(--foreground)]">当前覆盖主线迷宫（按剧情推进）：</strong>① 深山的塔（过去+现代，附重制版海底都市精简版） → ② 世界第一高塔（现代） → ③ 瀑布潭洞窟（马德拉斯·过去） → ④ 黑云迷宫（圣风之谷·过去）。后续迷宫（利法族的神殿、柯斯塔尔·多瓦夫族洞窟与大灯塔等）可继续追加。
       </div>
       <a href="./index.html" class="text-[var(--link)] hover:underline whitespace-nowrap font-medium">★ 前往全 100 枚小徽章攻略 →</a>
     </footer>
@@ -527,6 +527,149 @@
             ]
           }
         ]
+      },
+      {
+        id: "waterfall_cave",
+        tabTitle: "💧 迷宫三：瀑布潭洞窟（马德拉斯章）",
+        shortName: "瀑布潭洞窟",
+        subviews: [
+          {
+            id: "taki_past",
+            tabTitle: "【过去】瀑布潭洞窟（1F～顶上）",
+            title: "【过去】马德拉斯周围 · 瀑布潭洞窟",
+            era: "过去",
+            eraTone: "past",
+            subtitle: "将 3 块红色神奇石板放入神秘神殿解锁【过去·马德拉斯】后，于马德拉斯城→大神殿接取寻找「星空结晶」的委托即可前往（位于马德拉斯大陆西南方；本迷宫仅存在于过去，现代无此洞窟）。",
+            callouts: [
+              {
+                tone: "warn",
+                title: "⚠️ 必看机制：中段民宅留宿消瀑布 ＆ 顶上回程必走3楼东口",
+                points: [
+                  "推进至「瀑布潭洞窟（中段外观）」时，通往2楼的洞口会被瀑布挡住。必须进入东北方的【民宅】与居民对话并选择留宿一晚，瀑布才会消失并开放2楼入口。",
+                  "进入民宅时切记先捡地上【绿色神奇石板】（解锁下一章圣风之谷必备！）并打碎屋内两个罐子拿【生命果实 / 上等药草】。",
+                  "拿到顶上【星空结晶】后，剧情期间无法使用鲁拉传送，且原路会被重新出现的瀑布封死！请原路下回【3楼】改走「东侧出口」跳回中段外观，再踩民宅前新出现的蓝色「旅之扉」直接返回。"
+                ]
+              },
+              {
+                tone: "info",
+                title: "⚔️ 重点宝物与小徽章说明",
+                points: [
+                  "洞窟内没有小徽章和 BOSS（马德拉斯章的小徽章在过去拉古拉兹城 #65、现代土之塔 #66 与现代大神殿地下密室 #67）。",
+                  "1楼_2 北端宝箱必拿【小恶魔法师之心】（装备后 MP 低于一半时每回合自动回蓝，极实用怪物之心）；1楼_3 中央大厅宝箱必拿【穿刺耳环】（普通攻击 2 连击）。",
+                  "1楼、地下1楼与顶上共有 3 处「蓝色闪光点」，掉落为随机消耗品（魔法小瓶 / 上等药草 / 满月草 / 药草等）；顶上中央「橙色闪光点」为固定主线道具【星空结晶】。"
+                ]
+              }
+            ],
+            groups: [
+              {
+                id: "tk_1f",
+                title: "1楼（入口区 ＆ 1楼_2 ＆ 1楼_3）",
+                img: "./assets/maps/taki_1f.png",
+                badge: "小恶魔法师之心 / 穿刺耳环 / 生命之石",
+                routeTip: "从南口「马德拉斯周围」进入 1楼_1 后，先过左上木桥拿蓝闪光点、再到右上开宝箱拿【生命之石】，随后走中央北侧通道进 1楼_2。在 1楼_2 务必绕到最北端拿【小恶魔法师之心】，再下东侧楼梯前往地下1楼。经地下1楼中央楼梯上来可抵达 1楼_3 中央大厅拿【穿刺耳环】；经地下1楼东北楼梯上来再向西北过桥即可抵达中段外观。",
+                traps: [],
+                items: [
+                  { bit: 60, floor: "1楼_1", name: "生命之石", container: "宝箱", pos: "入口区东北角宝箱（携带可抵挡1次即死咒文）", keyItem: true, tag: "💍 饰品" },
+                  { bit: 61, floor: "1楼_1", name: "魔法小瓶等（蓝闪光）", container: "闪光", pos: "入口区西北侧过木桥后的蓝色闪光点（随机消耗品）", keyItem: false },
+                  { bit: 62, floor: "1楼_2", name: "小恶魔法师之心", container: "宝箱", pos: "1楼_2 最北端宝箱（MP低时自动回蓝，极实用）", keyItem: true, tag: "💎 怪物之心" },
+                  { bit: 63, floor: "1楼_3", name: "穿刺耳环", container: "宝箱", pos: "经地下1楼中央楼梯上至 1楼_3 中央大厅南侧宝箱（2连击武器）", keyItem: true, tag: "⚔️ 武器" }
+                ]
+              },
+              {
+                id: "tk_b1_mid",
+                title: "地下1楼 ＆ 中段外观 ＆ 民宅（石板必拿）",
+                img: "./assets/maps/taki_b1_mid.png",
+                badge: "绿色神奇石板 / 生命果实 / 700金币",
+                routeTip: "下到地下1楼后先绕东南拿【700金币】，沿西路向北拿蓝闪光点，先走中央楼梯上 1楼_3 拿【穿刺耳环】，再折返走东北楼梯上 1楼_3 出口来到中段外观。到中段外观后先去东北角【民宅】捡【绿色神奇石板】与两个罐子，并在民宅内留宿一晚消去瀑布，门口女神像补满状态后进西北侧 2楼。",
+                traps: [],
+                items: [
+                  { bit: 64, floor: "地下1楼", name: "上等药草等（蓝闪光）", container: "闪光", pos: "地下1楼北侧通道拐角蓝色闪光点（随机消耗品）", keyItem: false },
+                  { bit: 65, floor: "地下1楼", name: "700 金币", container: "宝箱", pos: "地下1楼东南侧死胡同宝箱", keyItem: false },
+                  { bit: 66, floor: "民宅", name: "绿色神奇石板", container: "闪光", pos: "中段外观东北侧民宅地面直接拾取（解锁圣风之谷）", keyItem: true, tag: "🔷 石板" },
+                  { bit: 67, floor: "民宅", name: "生命果实", container: "罐子", pos: "民宅内部左侧罐子", keyItem: true, tag: "🌱 果实" },
+                  { bit: 68, floor: "民宅", name: "上等药草", container: "罐子", pos: "民宅内部右侧罐子", keyItem: false }
+                ]
+              },
+              {
+                id: "tk_2f_top",
+                title: "2楼 ～ 3楼 ～ 顶上（星空结晶 ＆ 回程路线）",
+                img: "./assets/maps/taki_2f_top.png",
+                badge: "星空结晶 / 回程必走3楼东口",
+                routeTip: "2楼与3楼均为单向通道，一路向上即可抵达顶上。在顶上中央水池处调查橙色闪光获得主线道具【星空结晶】，顺手拾取东侧草地蓝闪光点。回程时切勿回2楼（会被瀑布挡住），下到【3楼】后直接走右下方的「回程出口」跳落回中段外观，通过民宅前的蓝色旅之扉即可瞬间撤离。",
+                traps: [],
+                items: [
+                  { bit: 69, floor: "顶上", name: "星空结晶", container: "闪光", pos: "顶上中央水池环绕处橙色闪光点（主线关键道具）", keyItem: true, tag: "⭐ 主线道具" },
+                  { bit: 70, floor: "顶上", name: "满月草等（蓝闪光）", container: "闪光", pos: "顶上东侧草地蓝色闪光点（随机消耗品）", keyItem: false }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "dark_cloud_maze",
+        tabTitle: "🌑 迷宫四：黑云迷宫（圣风之谷章）",
+        shortName: "黑云迷宫",
+        subviews: [
+          {
+            id: "kuro_past",
+            tabTitle: "【过去】黑云迷宫（1F～B1F ＆ BOSS）",
+            title: "【过去】圣风之谷周围 · 黑云迷宫",
+            era: "过去",
+            eraTone: "past",
+            subtitle: "将 4 块绿色神奇石板放入神秘神殿解锁【过去·圣风之谷】后，在圣风之谷触发菲莉娅事件，从谷东侧出口向北经「守护者的聚落」与男子对话即可进入（本迷宫仅存在于过去，且通关圣风之谷剧情后会消失）。",
+            callouts: [
+              {
+                tone: "warn",
+                title: "⚠️ 暗黑镜子房机制 ＆ 宝箱不会永久错过！",
+                points: [
+                  "1楼_3 为全黑无路区域，必须推动/旋转镜子反射红光铺出光路才能行走；镜子可以无限次转动，完全不用担心卡死。",
+                  "刚进 1楼_3 南入口时先别急着铺光路，先走右侧楼梯下「地下1楼_2」拿强力防具【白银锁甲】！",
+                  "通关圣风之谷主线后黑云迷宫会从地图消失，但迷宫内漏拿的所有宝箱会自动互通并可在【过去·守护者的聚落】补拿（注意：拿过的箱子在聚落里会保持已开启状态，无法重复刷取）。"
+                ]
+              },
+              {
+                tone: "info",
+                title: "⚔️ BOSS「黑暗魔神」攻略与后续提示",
+                points: [
+                  "1楼_3 北出口平台配有恢复用【女神像】，务必存档补满状态再进 1楼_4 迎战 BOSS【黑暗魔神】（建议 Lv27+，HP 约 2250~2500）。",
+                  "黑暗魔神会使用全体风咒文「巴基玛」、真空斩与催眠术，推荐开「风之旋律」减伤、搭配「战舞 / 蓄力」集中爆发（武斗家飞膝踢等物理特技效果拔群）。",
+                  "击败黑暗魔神后从北口走出即可直达下一座迷宫【利法族的神殿】，建议先踏入神殿入口激活鲁拉传送点！※本迷宫无小徽章与石板（圣风之谷小徽章 #73/#74 在村内与守护者聚落水井）。"
+                ]
+              }
+            ],
+            groups: [
+              {
+                id: "kr_all",
+                title: "全楼层总览图（1楼_1 ～ 1楼_2 ＆ 地下1楼_1）",
+                img: "./assets/maps/kuro_past.png",
+                badge: "雷鸣法杖 / 世界树之叶 / 守护种子",
+                routeTip: "1楼_1 先扫东侧【400金币】与西北角【魔法圣水】再北上进 1楼_2；1楼_2 面积不大但有 3 个分岔：先拿中央偏南【世界树之叶】与东侧【守护种子】，务必走最西侧楼梯下「地下1楼_1」拿【雷鸣法杖】（战斗中使用可无消耗放全体雷攻！），最后从 1楼_2 北门进入 1楼_3 暗黑镜子房。",
+                traps: [],
+                items: [
+                  { bit: 71, floor: "1楼_1", name: "400 金币", container: "宝箱", pos: "1楼_1 入口层东侧尽头宝箱", keyItem: false },
+                  { bit: 72, floor: "1楼_1", name: "魔法圣水", container: "宝箱", pos: "1楼_1 入口层西北角宝箱", keyItem: false },
+                  { bit: 73, floor: "1楼_2", name: "世界树之叶", container: "宝箱", pos: "1楼_2 中央偏南死胡同宝箱（单体满血复活）", keyItem: true, tag: "✨ 稀有复活" },
+                  { bit: 74, floor: "1楼_2", name: "守护种子", container: "宝箱", pos: "1楼_2 东侧突出通道尽头宝箱", keyItem: true, tag: "🌱 种子" },
+                  { bit: 75, floor: "地下1楼_1", name: "雷鸣法杖", container: "宝箱", pos: "由 1楼_2 西侧楼梯下至地下1楼_1 宝箱（战斗使用全体雷系）", keyItem: true, tag: "⚔️ 武器" }
+                ]
+              },
+              {
+                id: "kr_mirror",
+                title: "1楼_3「暗黑镜子光路」全宝箱回收路线图 ＆ 地下1楼_2",
+                img: "./assets/maps/kuro_mirror.png",
+                badge: "白银锁甲 / 魔力种子 / 魔力果实 / BOSS",
+                routeTip: "点击大图对照蓝色主光路与金色宝箱支路即可轻松全回收：① 进门先走右侧楼梯下地下1楼_2 拿【白银锁甲】→ ② 镜子节点①右转北上到节点② → ③ 节点②先向右再向上拿东侧【魔力种子】，再向左回主干道 → ④ 北上到节点③先向左拿西侧【魔力果实】 → ⑤ 回到节点③北上经节点④右转即抵北平台女神像，存完档进 1楼_4 迎战 BOSS【黑暗魔神】！",
+                traps: [],
+                items: [
+                  { bit: 76, floor: "地下1楼_2", name: "白银锁甲", container: "宝箱", pos: "1楼_3 南入口平台右侧楼梯下至地下1楼_2 宝箱", keyItem: true, tag: "🛡️ 防具" },
+                  { bit: 77, floor: "1楼_3", name: "魔力种子", container: "宝箱", pos: "暗黑镜子房东侧平台宝箱（节点②向右→向上铺光路）", keyItem: true, tag: "🌱 种子" },
+                  { bit: 78, floor: "1楼_3", name: "魔力果实", container: "宝箱", pos: "暗黑镜子房西侧平台宝箱（节点③向左铺光路）", keyItem: true, tag: "🌱 果实" }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ];
 
@@ -555,7 +698,9 @@
       dungeonId: DUNGEONS_DATA[0].id,
       subviewByDungeon: {
         yamano_tower: "yama_past",
-        tallest_tower: "sekai_pres"
+        tallest_tower: "sekai_pres",
+        waterfall_cave: "taki_past",
+        dark_cloud_maze: "kuro_past"
       },
       filter: "all",
       search: ""
@@ -868,11 +1013,11 @@
                 : "bg-[var(--background)] border-[var(--border)] hover:border-amber-500/50";
               const tagBadge = it.tag
                 ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-medium ${
-                    it.tag.includes("小徽章")
+                    it.tag.includes("小徽章") || it.tag.includes("主线")
                       ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/35"
                       : it.tag.includes("石板")
                         ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30"
-                        : it.tag.includes("装备") || it.tag.includes("武器") || it.tag.includes("饰品")
+                        : it.tag.includes("装备") || it.tag.includes("武器") || it.tag.includes("防具") || it.tag.includes("饰品") || it.tag.includes("怪物之心")
                           ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/25"
                           : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
                   }">${esc(it.tag)}</span>`
