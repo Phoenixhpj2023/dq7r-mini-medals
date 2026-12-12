@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《勇者斗恶龙7重制版》全职业转职与兼职图文攻略（Steam大陆简体版）</title>
+  <script src="./tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8f6f1;
+      --card: #ffffff;
+      --foreground: #1c1917;
+      --muted-foreground: #57534e;
+      --border: #e7e2d8;
+      --card-border: #e7e2d8;
+      --primary: #b45309;
+      --primary-foreground: #ffffff;
+      --secondary: #f1ece2;
+      --secondary-foreground: #44403c;
+      --placeholder: #a8a29e;
+      --link: #b45309;
+    }
+    html.dark {
+      --background: #141210;
+      --card: #1e1b18;
+      --foreground: #f5f2ec;
+      --muted-foreground: #a8a29e;
+      --border: #332e29;
+      --card-border: #332e29;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+      --secondary: #292521;
+      --secondary-foreground: #e7e5e4;
+      --placeholder: #78716c;
+      --link: #fbbf24;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    .img-zoom { cursor: zoom-in; transition: transform 0.2s ease, opacity 0.2s ease; }
+    .img-zoom:hover { transform: scale(1.008); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 space-y-2.5">
+      <!-- Title & Save Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 text-sm font-bold shrink-0" aria-hidden="true">⚔️</span>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">《勇者斗恶龙7重制版》全职业转职攻略</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Steam 大陆简体版</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span id="save-status" class="text-xs text-[var(--muted-foreground)] flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span>已自动保存</span>
+          </span>
+          <button id="btn-theme-toggle" type="button" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition" title="切换深色/浅色主题">🌓</button>
+          <button id="btn-copy-link" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] hover:bg-[var(--secondary)] border border-[var(--border)] transition flex items-center gap-1" title="复制包含当前全员精通进度的在线链接">
+            <span>🔗</span><span class="hidden sm:inline">复制进度链接</span><span class="sm:hidden">链接</span>
+          </button>
+          <button id="btn-open-sync" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition flex items-center gap-1">
+            <span>💾</span><span>存档管理</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mastery Progress Bar -->
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold tabular-nums text-sm">全员职业精通记录：<span id="mastered-count" class="text-amber-600 dark:text-amber-400">0</span> / 100 项</span>
+            <span id="mastered-pct" class="text-[var(--muted-foreground)] tabular-nums">(0% · 5名主力×20通用/上位职业)</span>
+          </div>
+          <div id="char-summary-hint" class="text-[var(--muted-foreground)] truncate max-w-full"></div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden border border-[var(--border)]/60">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Cross-Page Links & Section Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 pt-0.5" aria-label="站点导航与转职模块切换">
+        <a href="./index.html" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition inline-flex items-center gap-1" title="返回全100枚小徽章攻略">
+          <span>★</span><span>小徽章攻略</span>
+        </a>
+        <a href="./maps.html" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition inline-flex items-center gap-1" title="查看剧情迷宫地图与宝物攻略">
+          <span>🗺️</span><span>迷宫地图攻略</span>
+        </a>
+        <span class="hidden sm:inline text-[var(--border)] select-none">|</span>
+        <div id="main-tabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="转职攻略视图切换">
+          <button type="button" data-tab="tree" role="tab" class="main-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border transition">🌳 转职树与机制</button>
+          <button type="button" data-tab="routes" role="tab" class="main-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border transition">👥 角色路线与配队</button>
+          <button type="button" data-tab="codex" role="tab" class="main-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border transition">📚 全职业图鉴(26职)</button>
+          <button type="button" data-tab="tracker" role="tab" class="main-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border transition">✅ 精通进度追踪</button>
+          <button type="button" data-tab="grind" role="tab" class="main-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border transition">⚡ 刷熟练度指南</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- TAB 1: VOCATION TREE & CORE MECHANICS -->
+    <section id="panel-tree" class="tab-panel space-y-4 fade-in">
+      <!-- Critical Reimagined Mechanics Callouts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+          <h2 class="text-sm sm:text-base font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+            <span>⚠️</span><span>重制版四大核心改动（别按原版旧思路踩坑！）</span>
+          </h2>
+          <ul class="text-xs sm:text-sm text-[var(--foreground)]/90 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>取消技能继承：</strong>战斗中<strong>只能使用当前装备的「主职业＋兼职」</strong>已习得的咒文、特技与潜能爆发，转走后原职业技能不会保留。</li>
+            <li><strong>随时随地快捷转职：</strong>过去达玛神殿决斗场前解锁转职；通关后前往<strong>现代达玛神殿</strong>与大神官对话，即可解锁快捷键随时切换职业（平时挂新职练星，打 BOSS 前切回满星强职！）。</li>
+            <li><strong>「兼职（副职业）」系统：</strong>通关过去沙漠、现代尤巴尔<strong>艾拉入队后</strong>，回达玛神殿找<strong>米蕾卡</strong>对话解锁。两职业同时吃满熟练度不均分，且<strong>一边满星（★8）时另一边每场额外 +3 熟练度</strong>！</li>
+            <li><strong>无怪物职业：</strong>原版怪物转职已取消，改为装备<strong>「怪物之心」</strong>饰品触发强力被动（如先制、回蓝、提暴击等）。</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 space-y-2">
+          <h2 class="text-sm sm:text-base font-bold text-purple-800 dark:text-purple-300 flex items-center gap-1.5">
+            <span>💎</span><span>转职避坑与「熟练度种子」黄金法则</span>
+          </h2>
+          <ul class="text-xs sm:text-sm text-[var(--foreground)]/90 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>刚转低星新职很弱：</strong>高阶/终极职业在 ★1～★3 时缺少核心大招，推图清杂兵可以挂着练星，但打难缠 BOSS 前记得一键切回已满星的主力职业！</li>
+            <li><strong>别全队同时练奶妈/辅助：</strong>神之手和天地雷鸣士都需要精通「僧侣」，切忌 4 个人同时转僧侣导致毫无输出，应错峰培养。</li>
+            <li><strong>「熟练度种子」双倍收益：</strong>使用可令当前职业熟练度直接 +1 级，且<strong>兼职状态下会同时让主/副两个职业一起 +1 级</strong>！务必留到终极职业或高阶职业 ★7→★8 时再吃，一颗抵几十场战斗！</li>
+            <li><strong>梅尔文入队即送双高阶前置：</strong>世界第一高塔塔顶梅尔文入队时已直接解锁<strong>战斗大师＋圣骑士</strong>，可直接双挂冲<strong>神之手</strong>。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- High-Res Vocation Tree Diagram -->
+      <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--secondary)]/45">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">🌳 全职业转职进阶树高清总览图</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">点击图片可放大查看高清细节 · 通用基础(10) → 高阶职业(7) → 终极职业(3)</p>
+          </div>
+          <button id="btn-zoom-tree" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">🔍 点击放大查看</button>
+        </div>
+        <div class="p-3 sm:p-4 bg-[var(--background)]/40">
+          <img id="tree-img" src="./assets/jobs/vocation_tree.png" alt="《勇者斗恶龙7重制版》全职业转职进阶树（Steam大陆简体版）" class="img-zoom w-full rounded-xl border border-[var(--border)] shadow-sm" />
+        </div>
+      </article>
+
+      <!-- Quick Unlock Reference Table -->
+      <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-[var(--border)] bg-[var(--secondary)]/45 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold">📋 上位职业解锁条件＆潜能爆发速查表（共 10 个高阶/终极职业）</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">点击任意职业行可直达图鉴查看完整 ★1～★8 技能</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--secondary)]/30 text-[var(--muted-foreground)]">
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">阶位</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">职业名称</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">评级</th>
+                <th class="py-2.5 px-3 font-semibold">解锁条件（均需练至精通 ★8）</th>
+                <th class="py-2.5 px-3 font-semibold">潜能爆发及核心效果</th>
+              </tr>
+            </thead>
+            <tbody id="unlock-table-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 2: CHARACTER ROUTES & PARTY BUILDS -->
+    <section id="panel-routes" class="tab-panel hidden space-y-4 fade-in">
+      <!-- Character Selector -->
+      <div class="p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">👥 全 5 名常驻主力角色转职路线与阶段兼职搭配</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">按剧情进度分阶段推荐「主职业 ＋ 兼职」最优解，兼顾推图输出、Boss 生存与快速解锁终极职业。（※基法前期离队，不参与转职规划）</p>
+          </div>
+        </div>
+        <div id="char-route-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Active Character Route Detail -->
+      <div id="char-route-detail" class="space-y-4"></div>
+
+      <!-- Recommended Full Party Templates -->
+      <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div class="space-y-0.5">
+          <h3 class="text-sm sm:text-base font-bold">🏆 推荐 4 人全队成型阵容模板</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">战斗出战上限为 4 人（5 名主力可随时在菜单切换出场），以下为不同阶段最稳妥的成品配队参考：</p>
+        </div>
+        <div id="party-templates" class="grid grid-cols-1 lg:grid-cols-3 gap-3"></div>
+      </article>
+    </section>
+
+    <!-- TAB 3: FULL 26-JOB CODEX -->
+    <section id="panel-codex" class="tab-panel hidden space-y-4 fade-in">
+      <!-- Search & Tier Filter -->
+      <div class="p-3 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1 min-w-0">
+          <input id="codex-search" type="search" placeholder="搜索职业名、潜能爆发或技能名（如：贝霍马拉、分身、巴依奇尔托、偷盗斩、究极之剑、美德罗亚）..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40" />
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] pointer-events-none">🔍</span>
+        </div>
+        <div id="codex-tier-pills" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-tier="all" class="tier-pill px-2.5 py-1 rounded-lg text-xs border transition">全部 (26)</button>
+          <button type="button" data-tier="ultimate" class="tier-pill px-2.5 py-1 rounded-lg text-xs border transition">终极职业 (3)</button>
+          <button type="button" data-tier="high" class="tier-pill px-2.5 py-1 rounded-lg text-xs border transition">高阶职业 (7)</button>
+          <button type="button" data-tier="basic" class="tier-pill px-2.5 py-1 rounded-lg text-xs border transition">通用基础 (10)</button>
+          <button type="button" data-tier="starter" class="tier-pill px-2.5 py-1 rounded-lg text-xs border transition">角色初始 (6)</button>
+        </div>
+      </div>
+
+      <div id="codex-count-bar" class="text-xs text-[var(--muted-foreground)] px-1 flex items-center justify-between">
+        <span id="codex-showing"></span>
+        <span>全部数据已按 Steam 大陆简体版校对</span>
+      </div>
+
+      <div id="codex-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- TAB 4: ONLINE MASTERY TRACKER -->
+    <section id="panel-tracker" class="tab-panel hidden space-y-4 fade-in">
+      <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <h2 class="text-sm sm:text-base font-bold">✅ 角色职业精通进度追踪（自动计算高阶／终极解锁状态）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">勾选任意角色已练满（★8）的职业，系统会自动高亮该角色<strong>已解锁</strong>和<strong>还差几个前置</strong>的高阶/终极职业，并实时在线保存。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-melvin-preset" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition">✨ 一键填入梅尔文初始前置</button>
+            <button id="btn-clear-char" type="button" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--secondary)] hover:opacity-85 border border-[var(--border)] text-[var(--muted-foreground)] transition">清空当前角色</button>
+          </div>
+        </div>
+        <div id="tracker-char-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="tracker-content" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 5: FAST PROFICIENCY GRINDING GUIDE -->
+    <section id="panel-grind" class="tab-panel hidden space-y-4 fade-in">
+      <!-- Core Formula Banner -->
+      <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+        <h2 class="text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-300">⚡ 重制版刷熟练度核心机制（必看！）</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="font-bold text-amber-700 dark:text-amber-300">1. 不看敌人强弱，只看场次！</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">每场普通战斗获得固定熟练度，因此<strong>去一回合秒杀的低级地图连刷</strong>效率最高！（※不要用地图直接秒杀，需进战斗画面胜利）</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="font-bold text-amber-700 dark:text-amber-300">2. 难度调「较多」+ 满星兼职加速</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">系统设置 → 难度设置中将「获得职业熟练度」设为<strong>较多</strong>，每场从 5 点升至 <strong>7 点</strong>；若副职挂一个已满星（★8）的职业，主职额外再 <strong>+3 点 = 每场 10 点</strong>（场次直接砍半！）。</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="font-bold text-amber-700 dark:text-amber-300">3. 快捷键设「口哨」+ 关自动爆发</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">在系统设置把方向右键快捷键从寻宝改成<strong>口哨</strong>，并将<strong>潜能爆发设为不自动释放</strong>，原地吹口哨一回合清怪极速满星。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage-by-Stage Grinding Spots -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <article class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">① 刚解锁转职（达玛神殿篇）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">中期前段</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed"><strong>推荐地点：【过去】通往神殿的地下道 · 地下1楼</strong></p>
+          <ul class="text-xs space-y-1 list-disc pl-4 text-[var(--foreground)]/90 leading-relaxed">
+            <li>NPC「扎吉」同行参战，刚转低星新职也能稳定速刷，适合打决斗场/安多利亚前稍微练出关键基础技能。</li>
+            <li>※但此阶段尚未解锁兼职，建议点到即止，真正大规模练全职业等<strong>艾拉入队解锁兼职</strong>后再刷，效率直接翻倍。</li>
+          </ul>
+        </article>
+
+        <article class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">② 兼职解锁后～异变前（荷梅里亚/马德拉斯阶段）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-medium">当前推荐</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed"><strong>推荐地点：【现代】海面吹口哨 / 【过去】机关兵团据点·地下2楼 / 【过去】尤巴尔</strong></p>
+          <ul class="text-xs space-y-1 list-disc pl-4 text-[var(--foreground)]/90 leading-relaxed">
+            <li><strong>现代海面（异变前）：</strong>遇敌极弱且同类扎堆，全员自动攻击一回合秒杀。</li>
+            <li><strong>过去机关兵团据点·地下2楼：</strong>敌人脆皮易秒杀，还能顺便刷机关兵掉落的铁斧卖钱。</li>
+            <li><strong>过去尤巴尔周围：</strong>会出金属史莱姆，练熟练度顺便蹭经验升级。</li>
+          </ul>
+        </article>
+
+        <article class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">③ 后期零耗蓝无脑挂机法（风精灵后）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 font-medium">极速挂机</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed"><strong>配置：疾风护身符（风精灵剧情）＋ 地狱太古龙之心（必先手）</strong></p>
+          <ul class="text-xs space-y-1 list-disc pl-4 text-[var(--foreground)]/90 leading-relaxed">
+            <li>将<strong>疾风护身符</strong>与<strong>地狱太古龙之心</strong>（现代圣风之谷周围西北角强敌掉落）装给任意出场角色，AI 设为全力进攻。</li>
+            <li>传送至低级地区（推荐<strong>过去奥尔菲周围</strong>，落地野外直接吹口哨），角色必定最先出手用疾风护身符零耗蓝动画极快秒杀全场，彻底不用回城补 MP！</li>
+          </ul>
+        </article>
+
+        <article class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">④ 终盘兼刷等级与熟练度（异变后）</h3>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 font-medium">终盘毕业</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed"><strong>推荐地点：【现代】梅泽雷周围（异变后） / 驯魔师召唤金属</strong></p>
+          <ul class="text-xs space-y-1 list-disc pl-4 text-[var(--foreground)]/90 leading-relaxed">
+            <li>异变后的现代梅泽雷周围会出现<strong>金属史莱姆王</strong>，配合水手/海盗的「魔神斩」或武术家爆发「会心必中之势」，等级与熟练度一次拉满。</li>
+            <li>高阶职业<strong>驯魔师</strong>的「呼唤史莱姆」也有概率召出金属史莱姆刷经验。</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Full Battle Count Table -->
+      <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-[var(--border)] bg-[var(--secondary)]/45 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold">📊 全 20 个通用／上位职业从 ★1 练至精通（★8）所需战斗场次表</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">数据基于普通战斗（普通 5点 / 较多 7点 / 较多+满星兼职 10点）</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--secondary)]/30 text-[var(--muted-foreground)]">
+                <th class="py-2.5 px-3 font-semibold">职业名称</th>
+                <th class="py-2.5 px-3 font-semibold">阶位</th>
+                <th class="py-2.5 px-3 font-semibold tabular-nums">难度「普通」(5点/场)</th>
+                <th class="py-2.5 px-3 font-semibold tabular-nums">难度「较多」(7点/场)</th>
+                <th class="py-2.5 px-3 font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">「较多」＋满星兼职(10点/场)</th>
+              </tr>
+            </thead>
+            <tbody id="grind-table-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Footer -->
+    <footer class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <strong class="text-[var(--foreground)]">《勇者斗恶龙7重制版》全站攻略导航：</strong>所有职业名、潜能爆发、咒文特技均按 Steam 大陆简体版校对，精通追踪存档与小徽章/迷宫地图彼此独立、互不干扰。
+      </div>
+      <div class="flex items-center gap-3 whitespace-nowrap">
+        <a href="./index.html" class="text-[var(--link)] hover:underline font-medium">★ 小徽章攻略</a>
+        <a href="./maps.html" class="text-[var(--link)] hover:underline font-medium">🗺️ 迷宫地图攻略</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Lightbox Modal for Vocation Tree Zoom -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="转职树高清大图预览">
+    <div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 text-white mb-2 px-1">
+      <div class="min-w-0">
+        <div class="text-sm sm:text-base font-bold truncate">《勇者斗恶龙7重制版》全职业转职进阶树（Steam大陆简体版）</div>
+        <div class="text-xs text-stone-300">点击图片可在「适应屏幕」与「100%原尺寸细节」之间切换 · ESC 关闭</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="lb-zoom-toggle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs bg-white/15 hover:bg-white/25 transition">🔍 放大细节</button>
+        <button id="lb-close" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-rose-600 hover:bg-rose-500 font-medium transition">关闭 ✕</button>
+      </div>
+    </div>
+    <div id="lb-stage" class="w-full max-w-6xl flex-1 overflow-auto rounded-xl bg-stone-950/60 border border-white/15 flex items-center justify-center p-2">
+      <img id="lb-img" src="./assets/jobs/vocation_tree.png" alt="全职业转职进阶树高清图" class="max-w-full max-h-full object-contain rounded-lg select-none cursor-zoom-in transition-all" />
+    </div>
+  </div>
+
+  <!-- Sync / Save Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="转职精通进度在线保存与同步">
+    <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">💾 转职精通进度 · 在线保存与跨设备同步</h3>
+        <button id="btn-close-sync" type="button" class="px-2 py-1 rounded-lg text-xs hover:bg-[var(--secondary)]">✕</button>
+      </div>
+      <div class="p-4 space-y-4 text-xs sm:text-sm max-h-[80vh] overflow-y-auto">
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-xs leading-relaxed">
+          每次勾选「角色精通进度」都会<strong>自动保存到本地浏览器</strong>并实时写入网址参数（<code>#j=...</code>），且与「小徽章攻略」「迷宫地图攻略」的存档完全独立。收藏当前网址即可随时恢复。
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="font-semibold block text-xs">方式一：在线进度链接（推荐收藏 / 换设备直接打开）</label>
+          <div class="flex gap-1.5">
+            <input id="sync-url-output" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] font-mono" />
+            <button id="btn-modal-copy-url" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">复制链接</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="font-semibold block text-xs">方式二：短存档码导入 / 导出（DQ7RJ- 开头）</label>
+          <div class="flex gap-1.5">
+            <input id="sync-code-output" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] font-mono" />
+            <button id="btn-modal-copy-code" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)] whitespace-nowrap">复制码</button>
+          </div>
+          <div class="flex gap-1.5 pt-1">
+            <input id="sync-code-input" type="text" placeholder="粘贴 DQ7RJ-... 存档码或完整进度链接" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)]" />
+            <button id="btn-modal-import-code" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-500 whitespace-nowrap">恢复进度</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--secondary)] border border-[var(--border)] hover:opacity-85">⬇️ 导出 JSON 备份</button>
+            <label class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--secondary)] border border-[var(--border)] hover:opacity-85 cursor-pointer">
+              ⬆️ 导入 JSON
+              <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <button id="btn-reset-all" type="button" class="px-2.5 py-1.5 rounded-lg text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 border border-rose-500/30">清空全部精通记录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-stone-900 text-white dark:bg-amber-600 text-xs sm:text-sm shadow-lg pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 《勇者斗恶龙7重制版》(DQ7 Reimagined) Steam大陆简体版 全26职业数据
+    // =========================================================================
+    const JOBS_DATA = [
+      // ---------------- 终极职业 (3) ----------------
+      {
+        id: "champion",
+        name: "神之手",
+        tier: "ultimate",
+        tierLabel: "终极职业",
+        rating: "SS",
+        unlockText: "精通「战斗大师」＋「圣骑士」",
+        prereqType: "all",
+        prereqs: ["gladiator", "paladin"],
+        battles: [134, 96, 67],
+        burstName: "分身",
+        burstDesc: "创造出自己的分身采取与自身相同的行动，使攻击特技变为 3 人份（物理输出直接 3 倍！）",
+        role: "全游戏最强物理爆发核心，力量与HP顶尖，兼备强风吐息防御与单发无视耐性的究极之剑。",
+        bestPairs: ["勇者", "战斗大师", "武术家", "魔法战士"],
+        skills: [
+          ["★1", "天神猛击", 10, "以神的闪光贯穿一个敌人，较容易触发会心一击"],
+          ["★2", "强风", 8, "能为所有伙伴弹回吐息攻击的风之守护"],
+          ["★3", "闪光斩", 16, "用闪耀之剑斩击所有敌人的必杀剑"],
+          ["★4", "爆裂拳", 12, "对一组敌人使出随机选择目标的猛烈七连击"],
+          ["★5", "天地之势", 12, "化解物理攻击并对一组敌人猛烈反击"],
+          ["★6", "心眼一闪", 8, "对一个敌人施展必定命中的强大拔刀斩"],
+          ["★7", "宇宙大爆炸", 24, "用大爆炸炸飞所有敌人，使用后会无法行动"],
+          ["★8", "究极之剑", 40, "对一个敌人施展强大一击的剑神最终奥义（无视敌方属性耐性）"]
+        ]
+      },
+      {
+        id: "druid",
+        name: "天地雷鸣士",
+        tier: "ultimate",
+        tierLabel: "终极职业",
+        rating: "SS",
+        unlockText: "精通「贤者」「超级明星」「海盗」中任意 2 个职业",
+        prereqType: "any2",
+        prereqs: ["sage", "luminary", "pirate"],
+        battles: [143, 103, 72],
+        burstName: "招引幻魔",
+        burstDesc: "4 回合内，每回合开始时自动招来幻魔协同作战",
+        role: "全游戏最强咒文输出＋全员满血奶妈，独占全体全回复「贝霍玛曾」与最强魔法「美德罗亚」。",
+        bestPairs: ["贤者", "超级明星", "勇者", "魔法师"],
+        skills: [
+          ["★1", "火柱", 8, "召唤火柱烧尽一个敌人"],
+          ["★2", "岩浆", 10, "将所有敌人投入整片岩浆之中"],
+          ["★3", "地狱雷打", 20, "召唤地狱雷击攻击一组敌人，偶尔能使其麻痹"],
+          ["★4", "美拉盖亚", 40, "用巨大的火柱烧尽一个敌人"],
+          ["★4", "魔力气息", 0, "身披魔法之风，使自身的 MP 逐渐小幅恢复"],
+          ["★5", "玛夏迪德斯", 46, "用波及全体敌人的巨大冰柱贯穿所有敌人"],
+          ["★6", "贝霍玛曾", 48, "为所有伙伴完全恢复 HP（最强全体大奶）"],
+          ["★7", "伊奥古兰迪", 50, "用超乎想象的爆炸炸飞所有敌人"],
+          ["★8", "美德罗亚", 60, "利用不同属性的冲突引发魔力爆炸，使用后会导致咒文威力下降"]
+        ]
+      },
+      {
+        id: "hero",
+        name: "勇者",
+        tier: "ultimate",
+        tierLabel: "终极职业",
+        rating: "SS",
+        unlockText: "精通任意 3 个高阶职业",
+        prereqType: "any3high",
+        prereqs: ["gladiator", "armamental", "sage", "luminary", "pirate", "paladin", "monster"],
+        battles: [130, 93, 65],
+        burstName: "勇者之证",
+        burstDesc: "学会勇者专用的破邪特技（含守护队友的勇者之盾等强力技能）",
+        role: "全属性正向加成的全能王牌：自带全体雷系清图、贝霍马拉群奶、扎奥里库必中复活与冻结波动驱散。",
+        bestPairs: ["神之手", "天地雷鸣士", "超级明星"],
+        skills: [
+          ["★1", "阿斯托罗恩", 16, "使一位伙伴变化为钢铁免疫所有攻击"],
+          ["★1", "斯库尔托", 6, "稍微提升所有伙伴的守备力"],
+          ["★2", "拉伊迪恩", 10, "召唤猛烈的雷击攻击一组敌人"],
+          ["★2", "尼福拉姆", 2, "使所有敌人消失在强光之中"],
+          ["★3", "光刃斩", 18, "用雷电之刃扫荡所有敌人的勇者奥义"],
+          ["★4", "贝霍马拉", 28, "为所有伙伴恢复 90 点左右的 HP"],
+          ["★5", "剑舞", 18, "随机攻击一组敌人的华丽剑舞"],
+          ["★5", "扎奥里库", 24, "使一位伙伴复活，必定成功"],
+          ["★6", "基加迪恩", 32, "召唤狂暴的雷击攻击一组敌人"],
+          ["★7", "冻结波动", 18, "消除所有敌人的增益效果"],
+          ["★8", "雷光斩", 40, "用雷电之刃歼灭所有敌人的勇者必杀剑"]
+        ]
+      },
+
+      // ---------------- 高阶职业 (7) ----------------
+      {
+        id: "luminary",
+        name: "超级明星",
+        tier: "high",
+        tierLabel: "高阶职业",
+        rating: "SS",
+        unlockText: "精通「舞者」＋「吟游诗人」＋「搞笑艺人」",
+        prereqType: "all",
+        prereqs: ["dancer", "bard", "jester"],
+        battles: [96, 69, 48],
+        burstName: "表演时间",
+        burstDesc: "使自己以外的伙伴变得更容易进行潜能爆发蓄力（终盘速杀核心发动机！）",
+        role: "神级辅助职业：同时拥有巴依奇尔托（加攻2段）、交棒（把行动权让给主C）、振奋之舞（群奶）与爆发充能。",
+        bestPairs: ["舞者", "天地雷鸣士", "贤者", "勇者"],
+        skills: [
+          ["★1", "报上名号", 8, "变得更容易进行潜能爆发蓄力并稍微提升魅力值"],
+          ["★2", "月弧空翻", 4, "以倒挂金钩踢攻击一个敌人并小幅提升自身魅力"],
+          ["★3", "交棒", 10, "将自己的行动让给一位伙伴（无法连续使用）"],
+          ["★3", "光闪波动", 8, "使用闪亮之力保护一位伙伴免受负面效果影响"],
+          ["★4", "巴依奇尔托", 8, "大幅提升一位伙伴的攻击力"],
+          ["★5", "振奋之舞", 16, "为战斗成员恢复 70 点左右的 HP"],
+          ["★6", "杀戮杂耍", 12, "朝随机目标掷球，偶尔能使其陷入混乱"],
+          ["★7", "金币雨", 0, "使用 1000G 攻击对所有敌人造成豪华的伤害"],
+          ["★8", "奇迹之月", 8, "随机选择目标华丽地攻击五次并恢复自身的 HP"]
+        ]
+      },
+      {
+        id: "sage",
+        name: "贤者",
+        tier: "high",
+        tierLabel: "高阶职业",
+        rating: "S",
+        unlockText: "精通「魔法师」＋「僧侣」",
+        prereqType: "all",
+        prereqs: ["mage", "priest"],
+        battles: [127, 91, 64],
+        burstName: "回音之悟",
+        burstDesc: "咏唱的咒文会形成回音回响（同回合自动连放两次咒文！）",
+        role: "中后期最全能法系后排：集福巴哈吐息减伤、斯库尔托群防、扎奥里库必复活与伊奥纳曾群攻于一身。※注意贤者不学贝霍马拉，建议兼职僧侣或天地雷鸣士补齐群奶。",
+        bestPairs: ["天地雷鸣士", "僧侣", "魔法师", "超级明星"],
+        skills: [
+          ["★1", "奇阿里", 2, "治疗一位伙伴的中毒状态"],
+          ["★1", "福巴哈", 12, "减轻所有伙伴承受的吐息伤害"],
+          ["★1", "贝霍伊米", 6, "为一位伙伴恢复 65 点左右的 HP"],
+          ["★2", "巴基克罗斯", 14, "用两道龙卷风撕裂 2~5 个敌人"],
+          ["★3", "贝霍伊姆", 14, "为一位伙伴恢复 164 点左右的 HP"],
+          ["★3", "斯库尔托", 6, "稍微提升所有伙伴的守备力"],
+          ["★4", "扎奥里库", 24, "使一位伙伴复活，必定成功"],
+          ["★4", "扎拉奇", 10, "用诅咒的话语引导所有敌人走向死亡"],
+          ["★5", "伊奥纳曾", 24, "用猛烈的爆炸攻击所有敌人"],
+          ["★6", "贝霍玛", 20, "为一位伙伴完全恢复 HP"],
+          ["★6", "神秘之悟", 12, "稍微提升咏唱的咒文的威力和恢复力"],
+          ["★7", "巴基姆乔", 36, "用极大的龙卷风撕裂 3~6 个敌人"],
+          ["★8", "玛达恩特", 1, "消耗所有 MP 歼灭所有敌人的最强咒文"]
+        ]
+      },
+      {
+        id: "gladiator",
+        name: "战斗大师",
+        tier: "high",
+        tierLabel: "高阶职业",
+        rating: "S",
+        unlockText: "精通「战士」＋「武术家」",
+        prereqType: "all",
+        prereqs: ["warrior", "fighter"],
+        battles: [114, 82, 57],
+        burstName: "背水之势",
+        burstDesc: "舍弃守备，大幅强化物理攻击威力（可与巴依奇尔托叠加！）",
+        role: "中后期最强物理前排过渡与神之手必经之路，拥有岩石落群清与全心全力斩单体高伤。",
+        bestPairs: ["神之手", "武术家", "圣骑士", "水手"],
+        skills: [
+          ["★1", "忘我一闪", 0, "放空心灵随机斩击一个敌人"],
+          ["★2", "疾风斩", 2, "撕裂一个敌人并稍微提升自己的速度"],
+          ["★3", "奋力斩", 8, "从头顶斩击一个敌人造成大量伤害"],
+          ["★4", "隼斩", 4, "如隼鹰般对一个敌人进行两次高速斩击"],
+          ["★5", "舍生斩", 6, "对一个敌人造成大量伤害，但自身也会受伤"],
+          ["★6", "岩石落", 8, "投掷巨大岩石攻击所有敌人"],
+          ["★7", "背水拳", 2, "扭转逆境的一击，HP 越低威力越强"],
+          ["★8", "全心全力斩", 16, "全力斩击一个敌人造成大量伤害"]
+        ]
+      },
+      {
+        id: "paladin",
+        name: "圣骑士",
+        tier: "high",
+        tierLabel: "高阶职业",
+        rating: "A+",
+        unlockText: "精通「武术家」＋「僧侣」",
+        prereqType: "all",
+        prereqs: ["fighter", "priest"],
+        battles: [124, 89, 62],
+        burstName: "圣骑士守护",
+        burstDesc: "摆出骑士的架式，将格挡率提升至最高并大幅减轻承受的伤害",
+        role: "攻防兼备的钢铁前排奶坦：同时学会斯库尔托、贝霍马拉群奶、仁王立护全队与美加扎尔全员复活，中后期 Boss 战极其稳健。",
+        bestPairs: ["神之手", "战斗大师", "武术家", "勇者"],
+        skills: [
+          ["★1", "斯库尔托", 6, "稍微提升所有伙伴的守备力"],
+          ["★1", "镰鼬", 4, "掀起真空旋风撕裂一个敌人"],
+          ["★2", "贝霍伊米", 6, "为一位伙伴恢复 65 点左右的 HP"],
+          ["★2", "奇阿里", 2, "治疗一位伙伴的中毒状态"],
+          ["★3", "仁王立", 10, "挡在敌人前方担任保护伙伴的肉盾"],
+          ["★4", "大盾", 3, "大幅提升盾牌格挡率的防守架式"],
+          ["★4", "奇迹护盾", 4, "变得会在用盾牌格挡时恢复 HP"],
+          ["★5", "真空波", 10, "用真空利刃割裂所有敌人"],
+          ["★6", "贝霍马拉", 28, "为所有伙伴恢复 90 点左右的 HP"],
+          ["★6", "扎奥拉尔", 12, "使一位伙伴复活，但有时会失败"],
+          ["★7", "大防御", 8, "大幅降低自身承受的伤害的防御秘术"],
+          ["★7", "美加扎尔", 1, "以自己的生命为代价完全复活所有伙伴"],
+          ["★8", "大十字", 24, "对所有敌人降下神之审判"]
+        ]
+      },
+      {
+        id: "armamental",
+        name: "魔法战士",
+        tier: "high",
+        tierLabel: "高阶职业",
+        rating: "A+",
+        unlockText: "精通「战士」＋「魔法师」",
+        prereqType: "all",
+        prereqs: ["warrior", "mage"],
+        battles: [118, 85, 59],
+        burstName: "宇宙源力",
+        burstDesc: "将所有属性为己所用，大幅提升所有属性威力与抗性",
+        role: "全属性附魔＋强力辅助：★2 就能学会巴依奇尔托，★4 源力碎击可降低敌方全属性抗性，适合配合法系或物理爆发。",
+        bestPairs: ["神之手", "天地雷鸣士", "战斗大师", "勇者"],
+        skills: [
+          ["★1", "火炎斩", 2, "将火焰的力量注入剑中斩击一个敌人"],
+          ["★1", "真空斩", 2, "将风的力量注入剑中斩击一个敌人"],
+          ["★2", "贝基拉格恩", 16, "用地狱的烈焰焚烧一组敌人"],
+          ["★2", "巴依奇尔托", 8, "大幅提升一位伙伴的攻击力"],
+          ["★3", "奇迹剑技", 4, "斩击一个敌人并治疗自身伤势的秘剑"],
+          ["★3", "魔法屏障", 4, "赋予所有伙伴减轻承受的咒文伤害的防护罩"],
+          ["★4", "源力碎击", 10, "威力是普通攻击两倍的魔力弹，能降低其所有属性抗性"],
+          ["★5", "玛夏德", 20, "用波及全体敌人的大型冰柱贯穿所有敌人"],
+          ["★5", "玛霍卡恩塔", 6, "赋予一位伙伴反弹咒文的魔法防护罩"],
+          ["★6", "灼热斩", 16, "用灼热之剑斩击所有敌人的必杀剑"],
+          ["★7", "基拉格雷德", 38, "用撼动大地的烈焰焚烧一组敌人"],
+          ["★8", "冰结乱击", 18, "以冰冻之剑斩击一个敌人四次"]
+        ]
+      },
+      {
+        id: "monster",
+        name: "驯魔师",
+        tier: "high",
+        tierLabel: "高阶职业",
+        rating: "A+",
+        unlockText: "精通「牧羊人」＋「盗贼」",
+        prereqType: "all",
+        prereqs: ["shepherd", "thief"],
+        battles: [104, 75, 52],
+        burstName: "呼唤英杰",
+        burstDesc: "呼唤伙伴时变得更容易召唤强力怪物",
+        role: "兼具暗系魔法与强力召唤特技，★1 呼唤史莱姆有几率招出金属史莱姆刷经验，★8 呼唤龙输出爆炸。",
+        bestPairs: ["勇者", "神之手", "盗贼"],
+        skills: [
+          ["★1", "呼唤史莱姆", 6, "从史莱姆系中召唤受欢迎的伙伴（可刷金属系）"],
+          ["★1", "驯服怪物", 6, "充满爱意地轻蹭脸颊魅惑一个敌人"],
+          ["★2", "德尔玛", 6, "用黑暗的力量攻击一个敌人"],
+          ["★2", "玛努撒", 3, "使一组敌人被幻觉笼罩"],
+          ["★3", "呼唤僵尸", 10, "从丧尸系中召唤贴心的伙伴"],
+          ["★4", "德尔库玛", 12, "用巨大的黑暗力量袭击一个敌人"],
+          ["★5", "凶暴之雾", 6, "使一组敌人陷入混乱并提升攻击力"],
+          ["★6", "呼唤野兽", 16, "从野兽系中召唤可靠的伙伴"],
+          ["★7", "德尔摩尔", 28, "用毁灭性的黑暗力量袭击一个敌人"],
+          ["★8", "呼唤龙", 24, "从龙系中召唤最强的伙伴"]
+        ]
+      },
+      {
+        id: "pirate",
+        name: "海盗",
+        tier: "high",
+        tierLabel: "高阶职业",
+        rating: "A",
+        unlockText: "精通「水手」＋「盗贼」",
+        prereqType: "all",
+        prereqs: ["sailor", "thief"],
+        battles: [108, 78, 54],
+        burstName: "海鸣卡农",
+        burstDesc: "每次攻击都会提升守备力与攻击力并恢复 HP",
+        role: "攻守均衡的高阶前排：★2 魔神斩打金属怪极强，★4 铁甲斩能降敌 2 段守备力，是天地雷鸣士的快速备选前置之一（比超级明星少练 1 个基础职）。",
+        bestPairs: ["神之手", "天地雷鸣士", "勇者", "水手"],
+        skills: [
+          ["★1", "强力投掷", 4, "全力投掷对所有敌人造成等量伤害"],
+          ["★2", "魔神斩", 4, "虽然容易失败，但命中后必定触发会心一击（杀金属神技）"],
+          ["★3", "大回转", 4, "挥舞武器扫荡一组敌人"],
+          ["★4", "铁甲斩", 9, "对敌人使出强力的一击，偶尔能降低其守备力"],
+          ["★5", "大漩涡", 16, "用猛烈的水流对一组敌人造成伤害"],
+          ["★6", "斧无双", 12, "使出浑身解数粉碎一组敌人的大招"],
+          ["★7", "扔炮弹", 12, "投掷炮弹轰炸所有敌人"],
+          ["★8", "苍天魔斩", 12, "灌注气势的大招，偶尔能使一个敌人麻痹"]
+        ]
+      },
+
+      // ---------------- 通用基础职业 (10) ----------------
+      {
+        id: "sailor",
+        name: "水手",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "S",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [90, 65, 45],
+        burstName: "出航之歌",
+        burstDesc: "大幅提升所有伙伴的攻击力和速度（全队神级群 Buff！）",
+        role: "重制版黑马基础职业（S级）：HP/防御顶尖，★3 冲撞改为吃高 HP 加成伤害爆表，★8 闪电仅耗 8 MP 全屏清图，爆发更是全体加攻加速。",
+        bestPairs: ["战斗大师", "神之手", "海盗", "魔法战士"],
+        skills: [
+          ["★1", "水面踢", 2, "用在水面行走的急速攻击一个敌人，偶尔能使其陷入幻觉"],
+          ["★2", "奇阿里克", 2, "治疗所有伙伴的麻痹和睡眠状态"],
+          ["★3", "冲撞", 2, "冲撞一个敌人，自身 HP 越高威力越强"],
+          ["★4", "珊瑚雨", 6, "对所有敌人降下在激流中化为碎片的珊瑚之雨"],
+          ["★5", "裂盔斩", 4, "从头顶斩击一个敌人并降低其守备力"],
+          ["★6", "地鸣", 6, "猛烈震撼大地攻击所有敌人，偶尔能使其跌倒"],
+          ["★7", "美加恩特", 1, "以生命为代价粉碎所有敌人的禁忌咒文"],
+          ["★8", "闪电", 8, "召来猛烈闪电攻击所有敌人"]
+        ]
+      },
+      {
+        id: "priest",
+        name: "僧侣",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "A+",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [99, 71, 50],
+        burstName: "神域奇迹",
+        burstDesc: "保证复活所有伙伴且解除负面效果（危急翻盘神技！）",
+        role: "前中期必带奶妈：★6 即习得全体回复「贝霍马拉」，★8 天使守护自带复活保险，且是圣骑士与贤者的共同前置。",
+        bestPairs: ["魔法师", "贤者", "武术家", "圣骑士"],
+        skills: [
+          ["★1", "霍伊米", 2, "为一位伙伴恢复 25 点左右的 HP"],
+          ["★1", "奇阿里", 2, "治疗一位伙伴的中毒状态"],
+          ["★2", "巴基", 4, "用小型龙卷风割裂 2~3 个敌人"],
+          ["★2", "斯卡拉", 3, "大幅提升一位伙伴的守备力"],
+          ["★3", "贝霍伊米", 6, "为一位伙伴恢复 65 点左右的 HP"],
+          ["★3", "玛霍托恩", 3, "封印一组敌人的咒文"],
+          ["★4", "夏达尔克", 8, "用小冰柱贯穿一组敌人"],
+          ["★5", "巴基玛", 9, "用猛烈的龙卷风割裂 2~4 个敌人"],
+          ["★6", "贝霍马拉", 28, "为所有伙伴恢复 90 点左右的 HP"],
+          ["★6", "驱散", 2, "为一位伙伴解除诅咒"],
+          ["★7", "扎奥拉尔", 12, "使一位伙伴复活，但有时会失败"],
+          ["★7", "扎奇", 5, "用诅咒的话语引导一个敌人走向死亡"],
+          ["★8", "天使守护", 10, "赋予即使力竭倒下也能保证复活的天使庇护"]
+        ]
+      },
+      {
+        id: "fighter",
+        name: "武术家",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "A",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [83, 60, 42],
+        burstName: "会心必中之势",
+        burstDesc: "必定使出会心一击的究极架式（刷金属史莱姆王必带！）",
+        role: "速度极快的物理兼职神职：★1 斗魂搏打边打边叠攻，★7 精神统一可连放两次特技（配合神之手爆裂拳伤害逆天！）。",
+        bestPairs: ["神之手", "战斗大师", "战士", "僧侣"],
+        skills: [
+          ["★1", "斗魂搏打", 2, "攻击一个敌人并为自己注入斗魂提升攻击力"],
+          ["★2", "下段扫", 1, "用扫腿攻击一个敌人使其跌倒"],
+          ["★3", "不屈不挠", 3, "解除异常状态并大幅提升攻击力"],
+          ["★4", "飞膝蹴", 2, "跳跃膝撞一个敌人，对空中敌人特别有效"],
+          ["★5", "架开之势", 8, "化解物理攻击并反过来对一个随机敌人造成伤害"],
+          ["★6", "回旋脚", 2, "用回旋踢攻击一组敌人"],
+          ["★7", "精神统一", 6, "抛开杂念，连续两次施展下一次特技"],
+          ["★8", "正拳突击", 5, "用直拳殴打一个敌人，会心时威力特别强"]
+        ]
+      },
+      {
+        id: "warrior",
+        name: "战士",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "A",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [92, 66, 46],
+        burstName: "保护的极致",
+        burstDesc: "保护 HP 最少的伙伴并进行反击",
+        role: "扎实的前中期肉盾兼物理手：★1 蓄气、★4 金属斩、★8 天下无双（六连斩）非常实用，解锁战斗大师与魔法战士。",
+        bestPairs: ["武术家", "魔法师", "战斗大师"],
+        skills: [
+          ["★1", "蓄气", 2, "聚气提升下次攻击威力且必定命中"],
+          ["★2", "盾击", 2, "保护自身不受攻击并攻击一个敌人"],
+          ["★3", "断刃", 4, "斩击一个敌人，偶尔能降低其攻击力"],
+          ["★4", "金属斩", 2, "能对金属身体造成伤害的一击"],
+          ["★5", "五月雨斩", 5, "对随机目标用超高速斩击四次的攻击"],
+          ["★6", "僵尸斩", 2, "对丧尸系敌人特别有效的超渡剑技"],
+          ["★7", "龙斩", 2, "对龙系敌人特别有效的屠龙剑技"],
+          ["★8", "天下无双", 8, "对一个敌人进行天下无双的六次攻击"]
+        ]
+      },
+      {
+        id: "mage",
+        name: "魔法师",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "A",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [93, 67, 47],
+        burstName: "魔力暴走",
+        burstDesc: "在数回合内咏唱的咒文必定会暴走（法系爆发翻倍！）",
+        role: "玛莉贝儿核心兼职之一：拥有鲁卡尼降防、魔力觉醒提伤与魔力暴走爆发，即使到后期兼职天地雷鸣士也非常强力。",
+        bestPairs: ["僧侣", "贤者", "天地雷鸣士"],
+        skills: [
+          ["★1", "美拉", 2, "用小火球攻击一个敌人"],
+          ["★1", "拉里霍", 3, "使一个敌人陷入睡眠状态"],
+          ["★2", "玛努撒", 3, "使一组敌人被幻觉笼罩"],
+          ["★2", "伊奥", 6, "用小规模爆炸攻击所有敌人"],
+          ["★3", "美拉米", 8, "用大火球攻击一个敌人"],
+          ["★3", "鲁卡尼", 2, "大幅降低一个敌人的守备力"],
+          ["★4", "贝基拉玛", 7, "用猛烈的火焰焚烧一组敌人"],
+          ["★4", "鲁卡南", 4, "稍微降低所有敌人的守备力"],
+          ["★5", "玛霍托拉", 0, "吸收一个敌人的 MP"],
+          ["★5", "海纳托斯", 6, "降低一个敌人的攻击力"],
+          ["★6", "伊奥拉", 12, "用大规模爆炸攻击所有敌人"],
+          ["★7", "魔力觉醒", 16, "大幅提升自身咏唱的攻击咒文威力"],
+          ["★8", "美拉佐玛", 18, "用巨大的火球烧尽一个敌人"]
+        ]
+      },
+      {
+        id: "dancer",
+        name: "舞者",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "B+",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [77, 55, 39],
+        burstName: "双人舞",
+        burstDesc: "将自身部分的正面效果转移给身旁一名伙伴",
+        role: "超级明星必备兼职：★4 战斗之舞群加攻、★6 肌肉之舞独立增伤（可与巴依奇尔托叠加，配神之手爆裂拳打出游戏天花板伤害！）。艾拉入队自带 ★6。",
+        bestPairs: ["超级明星", "吟游诗人"],
+        skills: [
+          ["★1", "魅惑之舞", 2, "能诱惑一个敌人的魅惑舞蹈"],
+          ["★1", "踢踏舞", 4, "踩着华丽步伐大幅提升自身闪避率"],
+          ["★2", "毒吻", 4, "用注入毒素的飞吻攻击一个敌人"],
+          ["★3", "伴舞", 2, "使一位伙伴变得更加显眼容易被当作目标"],
+          ["★4", "战斗之舞", 8, "鼓舞所有伙伴稍微提升攻击力"],
+          ["★5", "MP传输", 48, "将自身的 MP 分给一位伙伴"],
+          ["★6", "肌肉之舞", 12, "以雄浑有力的舞蹈强化一个伙伴物理攻击威力（独立乘区！）"],
+          ["★7", "美达帕尼之舞", 8, "能使所有敌人陷入混乱的神奇舞蹈"],
+          ["★8", "蔷薇台风", 12, "用玫瑰色的旋风魅惑所有敌人"]
+        ]
+      },
+      {
+        id: "bard",
+        name: "吟游诗人",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "B+",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [75, 54, 38],
+        burstName: "燃烧狂想曲",
+        burstDesc: "使所有伙伴消耗 MP 变为 0 的浑身解数狂想曲",
+        role: "满星最快的职业（加成仅 38 场）！各属性「旋律」减伤在圣风之谷等属性 Boss 战中立大功，爆发还能让全队零耗蓝。",
+        bestPairs: ["舞者", "超级明星", "搞笑艺人"],
+        skills: [
+          ["★1", "比奥拉", 2, "大幅提升一位伙伴的速度"],
+          ["★2", "安宁之歌", 6, "为战斗成员恢复 20 点左右的 HP"],
+          ["★2", "风之旋律", 6, "减轻所有伙伴承受的风属性伤害"],
+          ["★3", "光之暴雨", 10, "用光之雨攻击所有敌人并降低咒文抗性"],
+          ["★3", "光之旋律", 6, "减轻所有伙伴承受的光属性伤害"],
+          ["★4", "觉醒咏叹调", 8, "稍微提升所有伙伴的攻击咒文威力"],
+          ["★5", "炎之旋律", 6, "减轻所有伙伴承受的火属性伤害"],
+          ["★5", "冰之旋律", 6, "减轻所有伙伴承受的冰属性伤害"],
+          ["★6", "神圣咒文", 4, "大幅降低 1 个敌人对咒文的抵抗力"],
+          ["★7", "比奥利姆", 4, "稍微提升所有伙伴的速度"],
+          ["★8", "天使歌声", 18, "使一位伙伴复活还能恢复 MP 的歌声，但有时会失败"]
+        ]
+      },
+      {
+        id: "jester",
+        name: "搞笑艺人",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "B+",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [80, 58, 40],
+        burstName: "搞笑精神",
+        burstDesc: "变得容易使敌人发笑并边装傻边闪躲敌人的攻击",
+        role: "超级明星前置之一（练星很快），拥有★2 吐槽解全异常与★6 顺势吐槽反弹负面效果。",
+        bestPairs: ["吟游诗人", "舞者"],
+        skills: [
+          ["★1", "臀击", 2, "用巨臀突击，魅力越高威力越强"],
+          ["★1", "装傻", 5, "边装傻边闪躲物理攻击，成功将提升魅力"],
+          ["★2", "吐槽", 4, "解除麻痹、睡眠、魅惑、幻觉和混乱，成功将提升魅力"],
+          ["★3", "波米埃", 2, "大幅降低一个敌人的速度"],
+          ["★4", "搞笑绝活", 9, "使所有敌人发笑，魅力越高越容易成功"],
+          ["★5", "出风头", 6, "代替伙伴承受所有负面效果"],
+          ["★5", "波米奥斯", 4, "稍微降低所有敌人的速度"],
+          ["★6", "顺势吐槽", 6, "将自身的负面效果奉还给敌人"],
+          ["★7", "搔痒折磨", 5, "使一个敌人发笑，偶尔能降低其对异常状态的抗性"],
+          ["★8", "古怪斩", 4, "用可疑动作斩击一个敌人，偶尔能使其混乱"]
+        ]
+      },
+      {
+        id: "thief",
+        name: "盗贼",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "B",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [87, 63, 44],
+        burstName: "奸诈狡猾",
+        burstDesc: "使敌人陷入异常状态后可再行动一次",
+        role: "唯一拥有「偷盗斩」的刷宝职业！刷种子、果实或怪物稀有掉落时给任意角色挂上兼职即可（★1 直接习得偷盗斩），也是海盗与驯魔师的前置。",
+        bestPairs: ["水手", "牧羊人", "海盗"],
+        skills: [
+          ["★1", "剧毒匕首", 3, "斩击一个敌人，偶尔能使其中毒"],
+          ["★1", "偷盗斩", 2, "斩击一个敌人并偷窃其物品（刷种子/装备唯一技能！）"],
+          ["★2", "吉巴利亚", 6, "对一个敌人设置在其行动时爆炸的土属性法阵"],
+          ["★3", "死神狩猎", 5, "对中毒或麻痹的敌人造成普攻六倍的巨大伤害！"],
+          ["★4", "吉巴利卡", 12, "对一个敌人设置在其行动时大爆炸的土属性法阵"],
+          ["★5", "蝴蝶匕首", 3, "斩击一个敌人，偶尔能使其麻痹"],
+          ["★6", "睡神狩猎", 5, "对睡眠或混乱的敌人造成普攻六倍的巨大伤害！"],
+          ["★7", "吉巴利纳", 12, "对一组敌人设置在行动时彻底引爆的土属性法阵"],
+          ["★8", "刺客突袭", 6, "攻击一个敌人的弱点，偶尔能使其立刻死亡"]
+        ]
+      },
+      {
+        id: "shepherd",
+        name: "牧羊人",
+        tier: "basic",
+        tierLabel: "通用基础",
+        rating: "B",
+        unlockText: "达玛神殿解锁（无前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: [93, 67, 47],
+        burstName: "怒涛绵羊",
+        burstDesc: "召唤羊群，会在主人攻击之后发起追击",
+        role: "驯魔师前置职业，拥有里贝霍伊姆持续再生和睡眠解异常。",
+        bestPairs: ["盗贼", "驯魔师"],
+        skills: [
+          ["★1", "绵羊之舞", 2, "以羊的舞步使一个敌人陷入深度睡眠"],
+          ["★1", "霍伊米", 2, "为一位伙伴恢复 25 点左右的 HP"],
+          ["★2", "奔羊攻击", 2, "如羊般使出冲刺攻击，守备力越高威力越强"],
+          ["★2", "里霍伊米", 3, "为一位伙伴恢复 9 点左右的 HP 并赋予自动恢复效果"],
+          ["★3", "羊毛防护", 4, "身披羊毛大幅提升守备力和冰抗性"],
+          ["★4", "里贝霍伊米", 8, "为一位伙伴恢复 22 点左右的 HP 并赋予自动恢复效果"],
+          ["★4", "奇阿拉尔", 2, "治疗所有伙伴的混乱状态"],
+          ["★5", "睡眠", 0, "熟睡以解除中毒及幻觉并恢复 HP 和 MP"],
+          ["★6", "数羊歌", 3, "让一组敌人睡着的歌，若连续吟唱成功率将会上升"],
+          ["★7", "里贝霍伊姆", 16, "为一位伙伴恢复 52 点左右的 HP 并赋予自动恢复效果"],
+          ["★8", "怒涛绵羊", 6, "利用羊群发动总攻击，若连续使用羊只数量将会增加"]
+        ]
+      },
+
+      // ---------------- 角色专属初始职业 (6) ----------------
+      {
+        id: "starter_hero",
+        name: "菜鸟渔夫",
+        tier: "starter",
+        tierLabel: "角色初始",
+        rating: "C",
+        unlockText: "主角初始专属职业（不计入上位前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: null,
+        burstName: "海之庇护",
+        burstDesc: "使所有伙伴的所有攻击无效一次（全队无敌盾，前期打难缠 Boss 极好用！）",
+        role: "主角前期默认职业，★5 船上之舞可加速爆发蓄力，★8 诺亚方舟保人，达玛后即可转职但特殊 Boss 战也可临时挂回用海之庇护。",
+        bestPairs: ["僧侣", "战士"],
+        skills: [
+          ["★2", "霍伊米", 2, "为一位伙伴恢复 25 点左右的 HP"],
+          ["★3", "斯卡拉", 3, "大幅提升一位伙伴的守备力"],
+          ["★4", "水流斩", 2, "对物质系敌人特别有效的船卫剑技，偶尔能降低其雷抗性"],
+          ["★5", "船上之舞", 4, "能让潜能爆发蓄力更易累积的活力四射的舞蹈"],
+          ["★5", "奇阿里", 2, "治疗一位伙伴的中毒状态"],
+          ["★6", "巴依希奥恩", 4, "稍微提升一位伙伴的攻击力"],
+          ["★7", "珊瑚雨", 6, "对所有敌人降下在激流中化为碎片的珊瑚之雨"],
+          ["★8", "诺亚方舟", 6, "使一位伙伴能完全抵挡一次攻击"]
+        ]
+      },
+      {
+        id: "starter_maribel",
+        name: "菜鸟船东",
+        tier: "starter",
+        tierLabel: "角色初始",
+        rating: "C",
+        unlockText: "玛莉贝儿初始专属职业（不计入上位前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: null,
+        burstName: "看穿",
+        burstDesc: "看穿敌人的抗性，使属性攻击更加有效",
+        role: "玛莉贝儿前期默认法系职业，自带多属性小咒文，达玛后转魔法师＋僧侣冲贤者。",
+        bestPairs: ["魔法师", "僧侣"],
+        skills: [
+          ["★2", "美拉", 2, "用小火球攻击一个敌人"],
+          ["★3", "玛努撒", 3, "使一组敌人被幻觉笼罩"],
+          ["★4", "夏德", 3, "用冰刃攻击一个敌人"],
+          ["★5", "基拉", 4, "用小规模的热焰攻击一组敌人"],
+          ["★6", "伊奥", 6, "用小规模爆炸攻击所有敌人"],
+          ["★7", "霍伊米", 2, "为一位伙伴恢复 25 点左右的 HP"],
+          ["★7", "美达帕尼", 3, "使一个敌人陷入混乱状态"],
+          ["★8", "美拉斯托姆", 12, "对随机目标射出四发小火球"]
+        ]
+      },
+      {
+        id: "starter_kiefer",
+        name: "菜鸟王子",
+        tier: "starter",
+        tierLabel: "角色初始",
+        rating: "C",
+        unlockText: "基法初始专属职业（前期离队，不参与转职）",
+        prereqType: "none",
+        prereqs: [],
+        battles: null,
+        burstName: "热血沸腾",
+        burstDesc: "降低守备力并大幅提升攻击力与会心率",
+        role: "基法前期强力物理初始职，自带火炎斩、蓄气、五月雨斩与奋力斩，在抵达达玛神殿前即离队。",
+        bestPairs: ["—"],
+        skills: [
+          ["★2", "火炎斩", 2, "将火焰的力量注入剑中斩击一个敌人"],
+          ["★3", "蓄气", 2, "聚气提升下次攻击威力且必定命中"],
+          ["★4", "不屈不挠", 3, "解除异常状态并大幅提升攻击力"],
+          ["★5", "闪电斩", 2, "将雷电的力量注入剑中斩击一个敌人"],
+          ["★6", "裂盔斩", 4, "从头顶斩击一个敌人并降低其守备力"],
+          ["★7", "五月雨斩", 5, "对随机目标用超高速斩击四次的攻击"],
+          ["★8", "奋力斩", 8, "从头顶斩击一个敌人造成大量伤害"]
+        ]
+      },
+      {
+        id: "starter_ruff",
+        name: "狼少年",
+        tier: "starter",
+        tierLabel: "角色初始",
+        rating: "C",
+        unlockText: "贾波初始专属职业（不计入上位前置）",
+        prereqType: "none",
+        prereqs: [],
+        battles: null,
+        burstName: "野生力量",
+        burstDesc: "在数回合间擅自进行两次行动，之后会累得睡着",
+        role: "贾波初始职业，★8 远嚎四连击在达玛刚解锁转职前非常顶用，之后转武术家＋战士冲战斗大师。",
+        bestPairs: ["武术家", "战士"],
+        skills: [
+          ["★4", "嚎叫", 1, "用大声的狼嚎使一组敌人退缩"],
+          ["★5", "紧咬", 2, "召唤狼撕咬一个敌人"],
+          ["★6", "撕裂", 3, "召唤狼群撕裂一组敌人"],
+          ["★7", "睡眠", 0, "熟睡以解除中毒及幻觉并恢复 HP 和 MP"],
+          ["★8", "远嚎", 5, "召唤狼群对随机目标发动四连总攻击"]
+        ]
+      },
+      {
+        id: "starter_aishe",
+        name: "尤巴尔的舞者",
+        tier: "starter",
+        tierLabel: "角色初始",
+        rating: "C",
+        unlockText: "艾拉初始专属职业（入队自带舞者★6 / 战士★4）",
+        prereqType: "none",
+        prereqs: [],
+        battles: null,
+        burstName: "双人舞+",
+        burstDesc: "将自身部分的正面效果转移给身旁一名伙伴（强化版）",
+        role: "艾拉专属加强版舞者，★5 就能学肌肉之舞与蔷薇台风，★8 带死之舞/美加扎尔之舞，但解锁超级明星仍需补满通用「舞者」（已自带★6，仅需补最后2级）。",
+        bestPairs: ["舞者", "吟游诗人"],
+        skills: [
+          ["★1", "魅惑之舞", 2, "能诱惑一个敌人的魅惑舞蹈"],
+          ["★1", "踢踏舞", 4, "踩着华丽步伐大幅提升自身闪避率"],
+          ["★2", "毒吻", 4, "用注入毒素的飞吻攻击一个敌人，威力根据魅力而定"],
+          ["★3", "伴舞", 2, "使一位伙伴变得更加显眼容易被当作目标"],
+          ["★4", "战斗之舞", 8, "鼓舞所有伙伴稍微提升攻击力"],
+          ["★4", "安宁之歌", 6, "为战斗成员恢复 20 点左右的 HP"],
+          ["★5", "肌肉之舞", 12, "以雄浑有力的舞蹈强化一个伙伴物理攻击威力"],
+          ["★5", "蔷薇台风", 12, "用玫瑰色的旋风魅惑所有敌人"],
+          ["★6", "MP传输", 48, "将自身的 MP 分给一位伙伴"],
+          ["★7", "美达帕尼之舞", 8, "能使所有敌人陷入混乱的神奇舞蹈"],
+          ["★8", "死之舞", 4, "引导所有敌人走向死亡的恐怖舞蹈"],
+          ["★8", "美加扎尔之舞", 20, "赌上性命跳舞让伙伴复活，有时也会失败"]
+        ]
+      },
+      {
+        id: "starter_melvin",
+        name: "神的士兵",
+        tier: "starter",
+        tierLabel: "角色初始",
+        rating: "C",
+        unlockText: "梅尔文初始专属职业（入队已直接解锁战斗大师＋圣骑士）",
+        prereqType: "none",
+        prereqs: [],
+        battles: null,
+        burstName: "保护的极致+",
+        burstDesc: "保护 HP 最少的伙伴并进行反击（强化版）",
+        role: "梅尔文专属加强版战士，自带蓄气、天下无双、格挡反击，入队后直接转职双挂「战斗大师＋圣骑士」冲神之手即可。",
+        bestPairs: ["圣骑士", "战斗大师"],
+        skills: [
+          ["★1", "蓄气", 2, "聚气提升下次攻击威力且必定命中"],
+          ["★1", "短裤舞", 2, "能使一组敌人大笑的古怪舞蹈"],
+          ["★2", "盾击", 2, "保护自身不受攻击并攻击一个敌人"],
+          ["★2", "尼福拉姆", 2, "使所有敌人消失在强光之中"],
+          ["★3", "断刃", 4, "斩击一个敌人，偶尔能降低其攻击力"],
+          ["★4", "金属斩", 2, "能对金属身体造成伤害的一击"],
+          ["★5", "五月雨斩", 5, "对随机目标用超高速斩击四次的攻击"],
+          ["★6", "僵尸斩", 2, "对丧尸系敌人特别有效的超渡剑技"],
+          ["★7", "龙斩", 2, "对龙系敌人特别有效的屠龙剑技"],
+          ["★8", "天下无双", 8, "对一个敌人进行天下无双的六次攻击"],
+          ["★8", "格挡反击", 4, "成功用盾牌格挡时将进行反击"]
+        ]
+      }
+    ];
+
+    const JOB_BY_ID = new Map(JOBS_DATA.map(j => [j.id, j]));
+    const TRACKABLE_JOBS = JOBS_DATA.filter(j => j.tier !== "starter"); // 20 transferable jobs
+
+    const CHARACTERS = [
+      {
+        id: "hero",
+        name: "主角",
+        emoji: "🛡️",
+        roleTag: "全能核心 · 神之手 / 勇者",
+        joinInfo: "开局常驻 · 成长全能偏高HP/力量，任何物理或半辅助职业都能胜任。",
+        summary: "推荐路线先走「僧侣＋武术家 → 圣骑士」解决中期 Boss 战全队奶量与群防，紧接着补「战士 → 战斗大师」火速解锁顶级物理职【神之手】，最后再补 1 个高阶职（推荐海盗或魔法战士）解锁【勇者】实现「神之手＋勇者」终极毕业组合！",
+        routeFlow: ["僧侣", "武术家", "圣骑士", "战士", "战斗大师", "神之手", "水手＋盗贼 → 海盗（或魔法师 → 魔法战士）", "勇者"],
+        stages: [
+          {
+            stage: "阶段 A · 达玛刚解锁转职",
+            main: "僧侣（或战士）",
+            sub: "尚未解锁兼职",
+            why: "队伍前期缺稳定群奶，主角先练僧侣不仅保团队稳过沙漠/荷梅里亚，更是直通圣骑士的第一步（若玛莉贝儿走僧侣，主角也可先练战士）。"
+          },
+          {
+            stage: "阶段 B · 解锁兼职（荷梅里亚～马德拉斯）",
+            main: "圣骑士（或僧侣）",
+            sub: "武术家 → 战士",
+            why: "僧侣＋武术家齐满即出【圣骑士】（自带斯库尔托＋贝霍马拉＋仁王立），推图无压力；僧侣满星后立刻换副职练战士冲战斗大师。"
+          },
+          {
+            stage: "阶段 C · 终盘主线（魔空间神殿～最终BOSS）",
+            main: "神之手",
+            sub: "战斗大师 / 武术家 / 圣骑士",
+            why: "神之手潜能爆发「分身」让爆裂拳／究极之剑打 3 倍伤害！副职挂武术家（精神统一＋斗魂搏打）走极致输出，或挂圣骑士兼顾群体恢复。"
+          },
+          {
+            stage: "阶段 D · 通关后隐藏BOSS / 毕业组合",
+            main: "神之手",
+            sub: "勇者（或武术家）",
+            why: "「神之手＋勇者」清杂用雷光斩一刀清屏、打 Boss 用分身＋究极之剑／爆裂拳，同时兼备贝霍马拉、扎奥里库和冻结波动，全能无短板！"
+          }
+        ],
+        tips: [
+          "如果觉得圣骑士前缺输出，打普通杂兵练僧侣/武术家，进 Boss 战前随时切回菜鸟渔夫（海之庇护全队无敌1次）或已满星的战士/战斗大师。",
+          "后期解锁勇者时推荐补「水手→盗贼→海盗」作为第 3 个高阶职：水手本身是 S 级神职，海盗还有铁甲斩（降2段防）与魔神斩（杀金属怪）。"
+        ]
+      },
+      {
+        id: "maribel",
+        name: "玛莉贝儿",
+        emoji: "🔮",
+        roleTag: "顶级法核 · 天地雷鸣士 / 贤者",
+        joinInfo: "开局常驻（※主线魔空间神殿后曾短暂离队，终盘可重新归队）· 攻魔与 MP 成长全队第一。",
+        summary: "毫无悬念的法系绝对核心！最速「魔法师＋僧侣 → 贤者」后，补齐「舞者＋吟游诗人＋搞笑艺人 → 超级明星」（或更快走「水手＋盗贼 → 海盗」）即可解锁【天地雷鸣士】，兼职贤者或超级明星成为全游戏最强法炮＋全体满血奶妈！",
+        routeFlow: ["魔法师", "僧侣", "贤者", "舞者＋吟游诗人＋搞笑艺人 → 超级明星（或水手＋盗贼 → 海盗）", "天地雷鸣士"],
+        stages: [
+          {
+            stage: "阶段 A · 达玛刚解锁转职",
+            main: "魔法师",
+            sub: "尚未解锁兼职",
+            why: "最大化发挥高攻魔与高 MP 优势，伊奥拉清怪、鲁卡尼降防、玛努撒致盲物理 Boss 样样好用。"
+          },
+          {
+            stage: "阶段 B · 解锁兼职（荷梅里亚～马德拉斯）",
+            main: "贤者（或魔法师）",
+            sub: "僧侣 → 舞者/诗人",
+            why: "魔法师＋僧侣双满立刻出【贤者】：★1 福巴哈克制吐息 Boss、★3 斯库尔托、★4 扎奥里库、★5 伊奥纳曾！※注意贤者没学贝霍马拉，进难打 Boss 战建议副职挂回僧侣。"
+          },
+          {
+            stage: "阶段 C · 终盘主线",
+            main: "天地雷鸣士",
+            sub: "贤者（或魔法师）",
+            why: "天地雷鸣士 ★6 学会全员回满【贝霍玛曾】，加上美拉盖亚／伊奥古兰迪／美德罗亚顶级法伤；挂贤者可触发回音之悟连放两次顶级咒文！"
+          },
+          {
+            stage: "阶段 D · 通关后隐藏BOSS / 毕业组合",
+            main: "天地雷鸣士",
+            sub: "贤者 / 超级明星 / 魔法师",
+            why: "要极致输出挂「魔法师」（魔力觉醒＋魔力暴走），要稳健兼顾辅助挂「贤者」（福巴哈＋扎奥里库＋回音连发），要全队冲爆发挂「超级明星」。"
+          }
+        ],
+        tips: [
+          "想最快出天地雷鸣士？重制版天地雷鸣士只需「贤者 / 超级明星 / 海盗」3 选 2！走「贤者＋海盗」比「贤者＋超级明星」少练 1 个基础职，但走「贤者＋超级明星」实用度更高（可拿到巴依奇尔托、交棒、表演时间）。",
+          "玛莉贝儿中后期有剧情暂时离队阶段，所以队里务必同步培养主角或梅尔文的恢复能力，避免她离队时断奶。"
+        ]
+      },
+      {
+        id: "ruff",
+        name: "贾波",
+        emoji: "🐺",
+        roleTag: "高速物攻 · 神之手 / 勇者",
+        joinInfo: "奥尔菲章入队后全程常驻 · 速度成长全队顶尖，抢先出手清场或补血极稳。",
+        summary: "利用全队第一的速度走「武术家＋战士 → 战斗大师」，中期承担主力物理输出；之后补「僧侣 → 圣骑士」解锁【神之手】，再视需要补「海盗」出【勇者】。凭借超高速度，贾波当高速神之手输出或紧急高速群奶都是一流！",
+        routeFlow: ["武术家", "战士", "战斗大师", "僧侣", "圣骑士", "神之手", "水手＋盗贼 → 海盗", "勇者"],
+        stages: [
+          {
+            stage: "阶段 A · 达玛刚解锁转职",
+            main: "武术家",
+            sub: "尚未解锁兼职",
+            why: "和主角错开路线，贾波先走武术家担当物理火力，★1 斗魂搏打＋高速度非常好用。"
+          },
+          {
+            stage: "阶段 B · 解锁兼职（荷梅里亚～马德拉斯）",
+            main: "战斗大师",
+            sub: "武术家 → 僧侣",
+            why: "武术家＋战士快速出【战斗大师】，岩石落清怪、奋力斩／全心全力斩打 Boss 极猛；随后开始挂僧侣铺垫圣骑士。"
+          },
+          {
+            stage: "阶段 C · 终盘主线",
+            main: "神之手",
+            sub: "武术家（或圣骑士）",
+            why: "先手分身＋爆裂拳爆发极高；若队友需要高速救援，副职挂圣骑士就能靠贾波的高速度先手放贝霍马拉抬血！"
+          },
+          {
+            stage: "阶段 D · 通关后隐藏BOSS / 毕业组合",
+            main: "神之手",
+            sub: "勇者 / 武术家 / 盗贼(刷宝)",
+            why: "「神之手＋武术家」极致物理爆裂拳连击；日常刷种子/稀有装备时因为贾波速度最快，副职临时切【盗贼】抢先偷盗斩超舒服！"
+          }
+        ],
+        tips: [
+          "贾波与主角路线相近，刻意错开顺序（主角先僧侣→圣骑士，贾波先武术家→战斗大师），就能保证整个中前期队伍始终「有奶有输出」。",
+          "刷金属史莱姆时给贾波挂【武术家】（会心必中之势）或【海盗】（魔神斩），靠高速度经常能在金属怪逃跑前直接一击毙命！"
+        ]
+      },
+      {
+        id: "aishe",
+        name: "艾拉",
+        emoji: "💃",
+        roleTag: "神级辅助 / 全能勇者 · 超级明星",
+        joinInfo: "现代尤巴尔入队（且入队后即解锁兼职系统！）· 自带「舞者 ★6」与「战士 ★4」，魅力全队最高！",
+        summary: "入队直接自带舞者 ★6，天生就是最强辅助位！最速补满舞者＋吟游诗人＋搞笑艺人直冲 SS 级【超级明星】（巴依奇尔托＋交棒＋振奋之舞＋表演时间给全队充能爆发！），随后可往【天地雷鸣士】或【勇者／神之手】发展。",
+        routeFlow: ["舞者(自带★6)", "吟游诗人", "搞笑艺人", "超级明星", "魔法师＋僧侣 → 贤者", "天地雷鸣士（或战士★4→战斗大师→勇者）"],
+        stages: [
+          {
+            stage: "阶段 B · 入队即解锁兼职（荷梅里亚～马德拉斯）",
+            main: "舞者（自带★6）",
+            sub: "吟游诗人 → 搞笑艺人",
+            why: "舞者只差 2 级满星，且吟游诗人/搞笑艺人所需场次全游戏最少！最速出【超级明星】后，给主角/贾波套巴依奇尔托＋肌肉之舞＋交棒，Boss 战输出直接翻倍！"
+          },
+          {
+            stage: "阶段 C · 终盘主线",
+            main: "超级明星",
+            sub: "舞者（或贤者）",
+            why: "「超级明星＋舞者」是全游戏最强物理拐组合：肌肉之舞（独立乘区）＋巴依奇尔托（加攻2段）＋交棒＋表演时间（拉高全队爆发条），让神之手一回合融化 Boss！"
+          },
+          {
+            stage: "阶段 D · 通关后隐藏BOSS / 毕业组合",
+            main: "超级明星",
+            sub: "天地雷鸣士（或勇者）",
+            why: "把超级明星与贤者练满顺理成章解锁【天地雷鸣士】，让艾拉同时拥有「表演时间＋交棒＋巴依奇尔托＋贝霍玛曾全员满血」，堪称完美辅助天花板！"
+          }
+        ],
+        tips: [
+          "注意区分艾拉初始职业「尤巴尔的舞者」与通用基础职业「舞者」：解锁超级明星需要精通通用「舞者」（艾拉入队已自带 ★6，别练错成初始职业啦！）。",
+          "如果不缺辅助想让艾拉打全能输出，也可利用她自带的战士 ★4 走「战士→魔法战士/战斗大师→勇者」路线。"
+        ]
+      },
+      {
+        id: "melvin",
+        name: "梅尔文",
+        emoji: "👴",
+        roleTag: "铁壁神之手 / 满血全奶 · 圣骑士",
+        joinInfo: "世界第一高塔塔顶入队 · 入队即直接解锁「战斗大师」与「圣骑士」！高 HP、高防御、高 MP，但速度最慢。",
+        summary: "入队福利最大的角色！无需练任何基础职，入队就能直接双挂「战斗大师＋圣骑士」极速冲出【神之手】！中后期既可当钢铁坦克神之手，终盘拿到必先手饰品【地狱太古龙之心】后更能化身「天地雷鸣士＋超级明星」铁壁最速全奶辅助！",
+        routeFlow: ["战斗大师（入队已解锁）", "圣骑士（入队已解锁）", "神之手", "魔法师 → 贤者", "勇者（已满3高阶！）", "（可选）超级明星 → 天地雷鸣士"],
+        stages: [
+          {
+            stage: "阶段 B · 世界第一高塔入队后（马德拉斯～圣风）",
+            main: "圣骑士",
+            sub: "战斗大师",
+            why: "入队自带双高阶职业解锁！双挂既能抗伤（仁王立/大盾/贝霍马拉），又能同步把战斗大师和圣骑士一起练满直通神之手！"
+          },
+          {
+            stage: "阶段 C · 终盘主线",
+            main: "神之手",
+            sub: "圣骑士（或勇者）",
+            why: "练出神之手后只需再补一个「魔法师→贤者」即可顺手凑齐 3 个高阶职解锁【勇者】！高耐力＋高 MP 让梅尔文极其稳健。"
+          },
+          {
+            stage: "阶段 D · 通关后隐藏BOSS / 毕业组合",
+            main: "天地雷鸣士（或神之手）",
+            sub: "超级明星（或勇者）",
+            why: "终盘装上必先手的【地狱太古龙之心】后彻底消除速度短板，变身「血最厚、防最高、还必定第一顺位放贝霍玛曾全回满或交棒」的终极铁壁辅助！"
+          }
+        ],
+        tips: [
+          "梅尔文刚入队时速度慢，非常适合在战斗尾速放「贝霍马拉」把本回合 Boss 打掉的血全部奶满，或用圣骑士「仁王立＋大防御」硬吃全体高伤！",
+          "点击本页「✅ 精通进度追踪」里的「一键填入梅尔文初始前置」即可立刻看到他已解锁的高阶职业。"
+        ]
+      }
+    ];
+
+    const PARTY_TEMPLATES = [
+      {
+        title: "🚀 中后期推图最稳队（荷梅里亚～圣风/柯斯塔尔）",
+        badge: "当前阶段推荐",
+        tone: "amber",
+        members: [
+          ["主角", "圣骑士 ＋ 战斗大师", "前排副奶＋群防(斯库尔托/贝霍马拉)＋输出"],
+          ["玛莉贝儿", "贤者 ＋ 僧侣/魔法师", "福巴哈抗吐息＋伊奥纳曾清屏＋扎奥里库复活"],
+          ["贾波", "战斗大师 ＋ 武术家", "高速物理主C，岩石落清怪、全心全力斩打Boss"],
+          ["艾拉", "超级明星 ＋ 舞者", "巴依奇尔托＋肌肉之舞＋交棒＋振奋之舞"]
+        ],
+        note: "梅尔文入队后可随时替换贾波或玛莉贝儿上场（直接双挂战斗大师＋圣骑士练神之手）。"
+      },
+      {
+        title: "💥 终盘＆隐藏BOSS「分身爆裂」速杀队",
+        badge: "爆发天花板",
+        tone: "purple",
+        members: [
+          ["主角", "神之手 ＋ 武术家/勇者", "分身(3倍)＋精神统一＋爆裂拳／究极之剑"],
+          ["贾波", "神之手 ＋ 战斗大师/武术家", "高速副核，双神之手同回合轰杀 Boss"],
+          ["艾拉", "超级明星 ＋ 舞者", "表演时间拉全队爆发＋肌肉之舞＋巴依奇尔托＋交棒"],
+          ["玛莉贝儿 / 梅尔文", "天地雷鸣士 ＋ 贤者", "贝霍玛曾全员满血＋福巴哈＋回音美德罗亚补刀"]
+        ],
+        note: "思路：艾拉「报上名号→表演时间」快速给双神之手充能爆发，套上巴依奇尔托＋肌肉之舞，神之手开「分身」一轮即可打出惊人伤害！"
+      },
+      {
+        title: "🛡️ 稳健万金油全能队（容错拉满不翻车）",
+        badge: "开荒零压力",
+        tone: "emerald",
+        members: [
+          ["主角", "勇者 ＋ 神之手", "雷光斩清图＋贝霍马拉/扎奥里库＋究极之剑"],
+          ["玛莉贝儿", "天地雷鸣士 ＋ 贤者", "贝霍玛曾全回＋福巴哈＋伊奥古兰迪清场"],
+          ["艾拉", "超级明星 ＋ 勇者/舞者", "加攻＋交棒＋解异常＋副奶"],
+          ["梅尔文", "神之手 ＋ 圣骑士", "装地狱太古龙之心或铁壁仁王立保底，极难团灭"]
+        ],
+        note: "队内 3 人会群奶/复活、2 人能破防加攻、物理魔法双修，无论什么属性耐性的 Boss 都能从容应对。"
+      }
+    ];
+
+    // =========================================================================
+    // Online Progress Save (100 bits = 5 chars × 20 trackable jobs)
+    // =========================================================================
+    const STORAGE_KEY = "dq7r_jobs_progress_v1";
+    const UI_KEY = "dq7r_jobs_ui_v1";
+    const TOTAL_BITS = CHARACTERS.length * TRACKABLE_JOBS.length; // 5 * 20 = 100
+    const BYTE_LEN = Math.ceil(TOTAL_BITS / 8); // 13 bytes
+
+    let mastered = new Set(); // bit 1..100: charIdx * 20 + jobIdx + 1
+    let uiState = {
+      tab: "tree",
+      routeChar: "hero",
+      trackerChar: "hero",
+      codexTier: "all",
+      codexSearch: ""
+    };
+    let lbZoomed = false;
+    let toastTimer = null;
+
+    function bitOf(charId, jobId) {
+      const ci = CHARACTERS.findIndex(c => c.id === charId);
+      const ji = TRACKABLE_JOBS.findIndex(j => j.id === jobId);
+      if (ci < 0 || ji < 0) return -1;
+      return ci * TRACKABLE_JOBS.length + ji + 1;
+    }
+
+    function encodeBitmask(set) {
+      const bytes = new Uint8Array(BYTE_LEN);
+      for (const bit of set) {
+        if (bit >= 1 && bit <= TOTAL_BITS) {
+          const idx = bit - 1;
+          bytes[idx >> 3] |= (1 << (idx & 7));
+        }
+      }
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeBitmask(raw) {
+      if (!raw || typeof raw !== "string") return null;
+      let clean = raw.trim();
+      if (clean.startsWith("DQ7RJ-")) clean = clean.slice(6);
+      if (clean.includes("#j=")) clean = clean.split("#j=").pop();
+      clean = clean.split("&")[0].trim();
+      if (!clean || !/^[A-Za-z0-9\-_]+$/.test(clean)) return null;
+      try {
+        const b64 = clean.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((clean.length + 3) % 4);
+        const bin = atob(b64);
+        if (bin.length < 1 || bin.length > 32) return null;
+        const out = new Set();
+        for (let i = 0; i < bin.length; i++) {
+          const byte = bin.charCodeAt(i);
+          for (let b = 0; b < 8; b++) {
+            if (byte & (1 << b)) {
+              const bit = i * 8 + b + 1;
+              if (bit >= 1 && bit <= TOTAL_BITS) out.add(bit);
+            }
+          }
+        }
+        return out;
+      } catch {
+        return null;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function saveProgress(toastMsg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          v: 1,
+          updatedAt: Date.now(),
+          mastered: [...mastered].sort((a, b) => a - b)
+        }));
+        const code = encodeBitmask(mastered);
+        try { history.replaceState(null, "", "#j=" + code); } catch {}
+        const st = document.getElementById("save-status");
+        if (st) st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>已自动保存</span>';
+        if (toastMsg) showToast(toastMsg);
+      } catch {}
+    }
+
+    function saveUiState() {
+      try { localStorage.setItem(UI_KEY, JSON.stringify(uiState)); } catch {}
+    }
+
+    function loadProgress() {
+      try {
+        const savedUi = JSON.parse(localStorage.getItem(UI_KEY) || "null");
+        if (savedUi && typeof savedUi === "object") {
+          if (["tree", "routes", "codex", "tracker", "grind"].includes(savedUi.tab)) uiState.tab = savedUi.tab;
+          if (CHARACTERS.some(c => c.id === savedUi.routeChar)) uiState.routeChar = savedUi.routeChar;
+          if (CHARACTERS.some(c => c.id === savedUi.trackerChar)) uiState.trackerChar = savedUi.trackerChar;
+        }
+      } catch {}
+
+      const hash = window.location.hash || "";
+      if (hash.includes("j=")) {
+        const dec = decodeBitmask(hash.split("j=")[1]);
+        if (dec) {
+          mastered = dec;
+          saveProgress(`已从进度链接载入 ${mastered.size} 项精通记录`);
+          return;
+        }
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.mastered)) {
+          mastered = new Set(saved.mastered.filter(n => Number.isInteger(n) && n >= 1 && n <= TOTAL_BITS));
+          if (mastered.size > 0) {
+            try { history.replaceState(null, "", "#j=" + encodeBitmask(mastered)); } catch {}
+          }
+        }
+      } catch {}
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function ratingBadge(r) {
+      const cls =
+        r === "SS" ? "bg-purple-600 text-white" :
+        r === "S"  ? "bg-emerald-600 text-white" :
+        r === "A+" ? "bg-sky-600 text-white" :
+        r === "A"  ? "bg-slate-600 text-white" :
+        r === "B+" ? "bg-amber-600 text-white" :
+                     "bg-stone-500 text-white";
+      return `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${cls}">${esc(r)}</span>`;
+    }
+
+    function tierBadge(tier, label) {
+      const cls =
+        tier === "ultimate" ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30" :
+        tier === "high"     ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30" :
+        tier === "basic"    ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30" :
+                              "bg-[var(--secondary)] text-[var(--muted-foreground)] border-[var(--border)]";
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${cls}">${esc(label)}</span>`;
+    }
+
+    function getCharMasteredCount(charId) {
+      let n = 0;
+      for (const j of TRACKABLE_JOBS) {
+        if (mastered.has(bitOf(charId, j.id))) n++;
+      }
+      return n;
+    }
+
+    function getUnlockStatus(charId, job) {
+      if (job.prereqType === "none") return { unlocked: true, text: "已开放" };
+      const doneList = job.prereqs.filter(pid => mastered.has(bitOf(charId, pid)));
+      if (job.prereqType === "all") {
+        const missing = job.prereqs.filter(pid => !mastered.has(bitOf(charId, pid))).map(pid => JOB_BY_ID.get(pid).name);
+        return missing.length === 0
+          ? { unlocked: true, text: "已满足全部前置" }
+          : { unlocked: false, text: `还差：${missing.join("、")}` };
+      }
+      if (job.prereqType === "any2") {
+        return doneList.length >= 2
+          ? { unlocked: true, text: `已满足 (${doneList.length}/2)` }
+          : { unlocked: false, text: `3选2 还差 ${2 - doneList.length} 职` };
+      }
+      if (job.prereqType === "any3high") {
+        return doneList.length >= 3
+          ? { unlocked: true, text: `已满足 (${doneList.length}/3)` }
+          : { unlocked: false, text: `任意高阶 还差 ${3 - doneList.length} 职` };
+      }
+      return { unlocked: true, text: "" };
+    }
+
+    // =========================================================================
+    // Rendering Functions
+    // =========================================================================
+    function renderHeaderStats() {
+      const done = mastered.size;
+      const pct = Math.round((done / TOTAL_BITS) * 100);
+      document.getElementById("mastered-count").textContent = done;
+      document.getElementById("mastered-pct").textContent = `(${pct}% · 5名主力×20通用/上位职业)`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+
+      const summary = CHARACTERS.map(c => `${c.name}${getCharMasteredCount(c.id)}/20`).join(" · ");
+      document.getElementById("char-summary-hint").textContent = summary;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".main-tab").forEach(btn => {
+        const active = btn.dataset.tab === uiState.tab;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.className = "main-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap border transition " + (
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm"
+            : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]"
+        );
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("hidden", p.id !== `panel-${uiState.tab}`);
+      });
+    }
+
+    function renderUnlockTable() {
+      const upper = JOBS_DATA.filter(j => j.tier === "ultimate" || j.tier === "high");
+      document.getElementById("unlock-table-body").innerHTML = upper.map(j => `
+        <tr data-jump-job="${j.id}" class="hover:bg-[var(--secondary)]/55 cursor-pointer transition">
+          <td class="py-2.5 px-3 whitespace-nowrap">${tierBadge(j.tier, j.tierLabel)}</td>
+          <td class="py-2.5 px-3 font-bold whitespace-nowrap">${esc(j.name)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${ratingBadge(j.rating)}</td>
+          <td class="py-2.5 px-3">${esc(j.unlockText)}</td>
+          <td class="py-2.5 px-3"><span class="font-semibold text-[var(--link)]">【${esc(j.burstName)}】</span>${esc(j.burstDesc)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderRoutesTab() {
+      document.getElementById("char-route-tabs").innerHTML = CHARACTERS.map(c => {
+        const active = c.id === uiState.routeChar;
+        return `<button type="button" data-route-char="${c.id}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5 ${
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm"
+            : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]"
+        }">
+          <span>${c.emoji}</span><span>${esc(c.name)}</span>
+          <span class="text-[11px] ${active ? "text-white/80" : "text-[var(--muted-foreground)]"} hidden sm:inline">· ${esc(c.roleTag.split("·")[1]?.trim() || "")}</span>
+        </button>`;
+      }).join("");
+
+      const c = CHARACTERS.find(x => x.id === uiState.routeChar) || CHARACTERS[0];
+      document.getElementById("char-route-detail").innerHTML = `
+        <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-4 shadow-sm fade-in">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xl">${c.emoji}</span>
+                <h3 class="text-base sm:text-lg font-bold">${esc(c.name)}</h3>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">${esc(c.roleTag)}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">${esc(c.joinInfo)}</p>
+            </div>
+            <button type="button" data-open-tracker="${c.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] hover:opacity-85 border border-[var(--border)]">✅ 去勾选 ${esc(c.name)} 的精通进度 →</button>
+          </div>
+
+          <p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]/90">${esc(c.summary)}</p>
+
+          <!-- Progression Flow Pills -->
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">🧭 完整推荐转职顺序：</div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              ${c.routeFlow.map((step, i) => `
+                <span class="px-2.5 py-1 rounded-lg font-medium border ${
+                  step.includes("神之手") || step.includes("天地雷鸣士") || step.includes("勇者")
+                    ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30 font-bold"
+                    : step.includes("圣骑士") || step.includes("战斗大师") || step.includes("贤者") || step.includes("超级明星")
+                      ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30 font-semibold"
+                      : "bg-[var(--card)] border-[var(--border)]"
+                }">${esc(step)}</span>
+                ${i < c.routeFlow.length - 1 ? '<span class="text-[var(--muted-foreground)] font-bold">→</span>' : ''}
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Stage-by-Stage Pair Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${c.stages.map(s => `
+              <div class="p-3.5 rounded-xl bg-[var(--background)]/75 border border-[var(--border)] space-y-1.5">
+                <div class="text-xs font-bold text-amber-700 dark:text-amber-300">${esc(s.stage)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">主：${esc(s.main)}</span>
+                  <span class="text-[var(--muted-foreground)] font-bold">＋</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-semibold">兼：${esc(s.sub)}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-0.5">${esc(s.why)}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Tips -->
+          <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-xs text-sky-900 dark:text-sky-200 space-y-1">
+            <div class="font-bold">💡 培养小贴士</div>
+            <ul class="list-disc pl-4 space-y-0.5 leading-relaxed">
+              ${c.tips.map(t => `<li>${esc(t)}</li>`).join("")}
+            </ul>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("party-templates").innerHTML = PARTY_TEMPLATES.map(pt => {
+        const borderCls =
+          pt.tone === "amber" ? "border-amber-500/35 bg-amber-500/5" :
+          pt.tone === "purple" ? "border-purple-500/35 bg-purple-500/5" :
+                                 "border-emerald-500/35 bg-emerald-500/5";
+        return `<div class="p-3.5 rounded-xl border ${borderCls} space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-bold leading-snug">${esc(pt.title)}</h4>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] whitespace-nowrap">${esc(pt.badge)}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${pt.members.map(([who, jobs, desc]) => `
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs space-y-0.5">
+                <div class="flex items-center justify-between gap-1 flex-wrap">
+                  <span class="font-bold">${esc(who)}</span>
+                  <span class="font-semibold text-[var(--link)]">${esc(jobs)}</span>
+                </div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">${esc(desc)}</div>
+              </div>
+            `).join("")}
+          </div>
+          <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">${esc(pt.note)}</p>
+        </div>`;
+      }).join("");
+    }
+
+    function renderCodexTab() {
+      document.querySelectorAll(".tier-pill").forEach(btn => {
+        const active = btn.dataset.tier === uiState.codexTier;
+        btn.className = "tier-pill px-2.5 py-1 rounded-lg text-xs border transition " + (
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium"
+            : "bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:bg-[var(--secondary)]"
+        );
+      });
+
+      const q = uiState.codexSearch.trim().toLowerCase();
+      const list = JOBS_DATA.filter(j => {
+        if (uiState.codexTier !== "all" && j.tier !== uiState.codexTier) return false;
+        if (!q) return true;
+        const skillText = j.skills.map(s => `${s[1]} ${s[3]}`).join(" ");
+        const hay = `${j.name} ${j.tierLabel} ${j.burstName} ${j.burstDesc} ${j.unlockText} ${j.role} ${j.bestPairs.join(" ")} ${skillText}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById("codex-showing").textContent = `当前显示 ${list.length} / ${JOBS_DATA.length} 个职业`;
+
+      if (list.length === 0) {
+        document.getElementById("codex-grid").innerHTML = `<div class="col-span-full p-8 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-center text-sm text-[var(--muted-foreground)]">未找到匹配的职业或技能关键词，试试清除搜索框。</div>`;
+        return;
+      }
+
+      document.getElementById("codex-grid").innerHTML = list.map(j => `
+        <article id="job-card-${j.id}" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm flex flex-col">
+          <div class="px-4 py-3 border-b border-[var(--border)] bg-[var(--secondary)]/45 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm sm:text-base font-bold">${esc(j.name)}</h3>
+                ${tierBadge(j.tier, j.tierLabel)}
+                ${ratingBadge(j.rating)}
+              </div>
+              ${j.battles
+                ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums" title="普通 / 较多 / 较多+满星兼职">满星 ${j.battles[0]} / ${j.battles[1]} / ${j.battles[2]} 场</span>`
+                : `<span class="text-[11px] text-[var(--muted-foreground)]">初始专属</span>`
+              }
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">解锁条件：<span class="text-[var(--foreground)] font-medium">${esc(j.unlockText)}</span></div>
+          </div>
+
+          <div class="p-4 space-y-3 flex-1 flex flex-col">
+            <!-- Burst Box -->
+            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs leading-relaxed">
+              <span class="font-bold text-amber-800 dark:text-amber-300">⚡ 潜能爆发【${esc(j.burstName)}】：</span>
+              <span>${esc(j.burstDesc)}</span>
+            </div>
+
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(j.role)}</p>
+
+            ${j.bestPairs && j.bestPairs[0] !== "—" ? `
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">推荐兼职：</span>
+                ${j.bestPairs.map(p => `<span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${esc(p)}</span>`).join("")}
+              </div>
+            ` : ""}
+
+            <!-- Skills Table -->
+            <div class="pt-1 flex-1">
+              <div class="rounded-xl border border-[var(--border)] overflow-hidden">
+                <table class="w-full text-left text-[11px] sm:text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-[var(--secondary)]/45 border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                      <th class="py-1.5 px-2 w-10">星级</th>
+                      <th class="py-1.5 px-2 whitespace-nowrap">习得咒文 / 特技</th>
+                      <th class="py-1.5 px-2 w-10 text-right">MP</th>
+                      <th class="py-1.5 px-2">效果说明</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)]/70">
+                    ${j.skills.map(([lv, sname, mp, sdesc]) => {
+                      const hit = q && (sname.toLowerCase().includes(q) || sdesc.toLowerCase().includes(q));
+                      return `<tr class="${hit ? "bg-amber-500/15" : ""}">
+                        <td class="py-1.5 px-2 font-semibold text-amber-700 dark:text-amber-400 whitespace-nowrap">${esc(lv)}</td>
+                        <td class="py-1.5 px-2 font-bold whitespace-nowrap">${esc(sname)}</td>
+                        <td class="py-1.5 px-2 text-right tabular-nums text-[var(--muted-foreground)]">${mp}</td>
+                        <td class="py-1.5 px-2 text-[var(--muted-foreground)] leading-snug">${esc(sdesc)}</td>
+                      </tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderTrackerTab() {
+      document.getElementById("tracker-char-tabs").innerHTML = CHARACTERS.map(c => {
+        const active = c.id === uiState.trackerChar;
+        const cnt = getCharMasteredCount(c.id);
+        return `<button type="button" data-tracker-char="${c.id}" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-1.5 ${
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm"
+            : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]"
+        }">
+          <span>${c.emoji}</span><span>${esc(c.name)}</span>
+          <span class="text-[11px] px-1.5 rounded-full tabular-nums ${active ? "bg-white/20 text-white" : "bg-[var(--secondary)] text-[var(--muted-foreground)]"}">${cnt}/20</span>
+        </button>`;
+      }).join("");
+
+      const cid = uiState.trackerChar;
+      const sections = [
+        { key: "ultimate", title: "👑 终极职业（3）", jobs: TRACKABLE_JOBS.filter(j => j.tier === "ultimate") },
+        { key: "high",     title: "🔥 高阶职业（7）", jobs: TRACKABLE_JOBS.filter(j => j.tier === "high") },
+        { key: "basic",    title: "📘 通用基础职业（10）", jobs: TRACKABLE_JOBS.filter(j => j.tier === "basic") }
+      ];
+
+      document.getElementById("tracker-content").innerHTML = sections.map(sec => `
+        <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold">${sec.title}</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">点击卡片切换「已精通 ★8」</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${sec.jobs.map(j => {
+              const b = bitOf(cid, j.id);
+              const isMastered = mastered.has(b);
+              const st = getUnlockStatus(cid, j);
+              const cardCls = isMastered
+                ? "border-emerald-500/60 bg-emerald-500/10"
+                : st.unlocked
+                  ? "border-[var(--border)] bg-[var(--background)] hover:border-amber-500/60"
+                  : "border-[var(--border)] bg-[var(--background)]/50 opacity-85 hover:border-amber-500/40";
+              return `<button type="button" data-toggle-master="${b}" class="text-left p-3 rounded-xl border transition flex items-start gap-2.5 ${cardCls}">
+                <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-xs font-bold ${
+                  isMastered ? "bg-emerald-600 border-emerald-600 text-white" : "bg-[var(--card)] border-[var(--border)] text-transparent"
+                }">✓</span>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-bold text-xs sm:text-sm">${esc(j.name)}</span>
+                    ${isMastered
+                      ? '<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">★8 已精通</span>'
+                      : st.unlocked
+                        ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-medium">🔓 可转职</span>'
+                        : '<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">🔒 未解锁</span>'
+                    }
+                  </div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+                    ${j.tier === "basic" ? `爆发：${esc(j.burstName)}` : esc(st.text)}
+                  </div>
+                </div>
+              </button>`;
+            }).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderGrindTable() {
+      document.getElementById("grind-table-body").innerHTML = TRACKABLE_JOBS.map(j => `
+        <tr class="hover:bg-[var(--secondary)]/40">
+          <td class="py-2 px-3 font-bold whitespace-nowrap">${esc(j.name)}</td>
+          <td class="py-2 px-3 whitespace-nowrap">${tierBadge(j.tier, j.tierLabel)}</td>
+          <td class="py-2 px-3 tabular-nums">${j.battles[0]} 场</td>
+          <td class="py-2 px-3 tabular-nums">${j.battles[1]} 场</td>
+          <td class="py-2 px-3 tabular-nums font-bold text-emerald-700 dark:text-emerald-300">${j.battles[2]} 场</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderTabs();
+      renderRoutesTab();
+      renderCodexTab();
+      renderTrackerTab();
+    }
+
+    // =========================================================================
+    // Lightbox & Sync & Theme Controls
+    // =========================================================================
+    function openLightbox() {
+      lbZoomed = false;
+      const img = document.getElementById("lb-img");
+      img.className = "max-w-full max-h-full object-contain rounded-lg select-none cursor-zoom-in transition-all";
+      document.getElementById("lb-zoom-toggle").textContent = "🔍 放大细节";
+      document.getElementById("lightbox").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+    function toggleLbZoom() {
+      lbZoomed = !lbZoomed;
+      const img = document.getElementById("lb-img");
+      const btn = document.getElementById("lb-zoom-toggle");
+      if (lbZoomed) {
+        img.className = "max-w-none w-auto h-auto rounded-lg select-none cursor-zoom-out transition-all";
+        btn.textContent = "🔎 适应屏幕";
+      } else {
+        img.className = "max-w-full max-h-full object-contain rounded-lg select-none cursor-zoom-in transition-all";
+        btn.textContent = "🔍 放大细节";
+      }
+    }
+
+    function getShareUrl() {
+      const code = encodeBitmask(mastered);
+      return `${window.location.origin}${window.location.pathname}#j=${code}`;
+    }
+
+    function copyText(txt, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+      } else {
+        fallbackCopy(txt, okMsg);
+      }
+    }
+    function fallbackCopy(txt, okMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(okMsg); } catch {}
+      ta.remove();
+    }
+
+    function openSyncModal() {
+      document.getElementById("sync-url-output").value = getShareUrl();
+      document.getElementById("sync-code-output").value = "DQ7RJ-" + encodeBitmask(mastered);
+      document.getElementById("sync-code-input").value = "";
+      document.getElementById("sync-modal").classList.remove("hidden");
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("dq7r_theme");
+      if (saved === "dark") document.documentElement.classList.add("dark");
+      else if (saved === "light") document.documentElement.classList.remove("dark");
+      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.classList.add("dark");
+      }
+    }
+
+    // =========================================================================
+    // Event Binding
+    // =========================================================================
+    document.addEventListener("click", (e) => {
+      const mainTab = e.target.closest(".main-tab");
+      if (mainTab) {
+        uiState.tab = mainTab.dataset.tab;
+        saveUiState();
+        renderTabs();
+        return;
+      }
+
+      const jumpRow = e.target.closest("[data-jump-job]");
+      if (jumpRow) {
+        const jid = jumpRow.dataset.jumpJob;
+        uiState.tab = "codex";
+        uiState.codexTier = "all";
+        uiState.codexSearch = "";
+        document.getElementById("codex-search").value = "";
+        saveUiState();
+        renderTabs();
+        renderCodexTab();
+        setTimeout(() => {
+          const el = document.getElementById(`job-card-${jid}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+        return;
+      }
+
+      const rChar = e.target.closest("[data-route-char]");
+      if (rChar) {
+        uiState.routeChar = rChar.dataset.routeChar;
+        saveUiState();
+        renderRoutesTab();
+        return;
+      }
+
+      const openTr = e.target.closest("[data-open-tracker]");
+      if (openTr) {
+        uiState.trackerChar = openTr.dataset.openTracker;
+        uiState.tab = "tracker";
+        saveUiState();
+        renderAll();
+        return;
+      }
+
+      const tierBtn = e.target.closest(".tier-pill");
+      if (tierBtn) {
+        uiState.codexTier = tierBtn.dataset.tier;
+        renderCodexTab();
+        return;
+      }
+
+      const tChar = e.target.closest("[data-tracker-char]");
+      if (tChar) {
+        uiState.trackerChar = tChar.dataset.trackerChar;
+        saveUiState();
+        renderTrackerTab();
+        return;
+      }
+
+      const tog = e.target.closest("[data-toggle-master]");
+      if (tog) {
+        const bit = Number(tog.dataset.toggleMaster);
+        if (mastered.has(bit)) mastered.delete(bit);
+        else mastered.add(bit);
+        saveProgress();
+        renderHeaderStats();
+        renderTrackerTab();
+        return;
+      }
+    });
+
+    document.getElementById("codex-search").addEventListener("input", (e) => {
+      uiState.codexSearch = e.target.value;
+      renderCodexTab();
+    });
+
+    document.getElementById("btn-melvin-preset").addEventListener("click", () => {
+      ["warrior", "fighter", "priest"].forEach(jid => mastered.add(bitOf("melvin", jid)));
+      uiState.trackerChar = "melvin";
+      saveProgress("已为梅尔文填入初始精通前置（战士/武术家/僧侣 → 解锁战斗大师＆圣骑士）");
+      renderAll();
+    });
+
+    document.getElementById("btn-clear-char").addEventListener("click", () => {
+      const c = CHARACTERS.find(x => x.id === uiState.trackerChar);
+      if (!c) return;
+      if (!confirm(`确定要清空【${c.name}】的所有已勾选精通记录吗？`)) return;
+      TRACKABLE_JOBS.forEach(j => mastered.delete(bitOf(c.id, j.id)));
+      saveProgress(`已清空 ${c.name} 的精通记录`);
+      renderHeaderStats();
+      renderTrackerTab();
+    });
+
+    document.getElementById("tree-img").addEventListener("click", openLightbox);
+    document.getElementById("btn-zoom-tree").addEventListener("click", openLightbox);
+    document.getElementById("lb-close").addEventListener("click", closeLightbox);
+    document.getElementById("lb-zoom-toggle").addEventListener("click", toggleLbZoom);
+    document.getElementById("lb-img").addEventListener("click", toggleLbZoom);
+    document.getElementById("lightbox").addEventListener("click", (e) => {
+      if (e.target.id === "lightbox" || e.target.id === "lb-stage") closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("lightbox").classList.contains("hidden")) closeLightbox();
+    });
+
+    document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("dq7r_theme", dark ? "dark" : "light");
+    });
+
+    document.getElementById("btn-copy-link").addEventListener("click", () => {
+      copyText(getShareUrl(), "已复制含当前转职进度的在线链接！");
+    });
+    document.getElementById("btn-open-sync").addEventListener("click", openSyncModal);
+    document.getElementById("btn-close-sync").addEventListener("click", () => document.getElementById("sync-modal").classList.add("hidden"));
+    document.getElementById("sync-modal").addEventListener("click", (e) => {
+      if (e.target.id === "sync-modal") document.getElementById("sync-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-modal-copy-url").addEventListener("click", () => {
+      copyText(document.getElementById("sync-url-output").value, "已复制在线进度链接！");
+    });
+    document.getElementById("btn-modal-copy-code").addEventListener("click", () => {
+      copyText(document.getElementById("sync-code-output").value, "已复制短存档码！");
+    });
+    document.getElementById("btn-modal-import-code").addEventListener("click", () => {
+      const raw = document.getElementById("sync-code-input").value;
+      const dec = decodeBitmask(raw);
+      if (!dec) {
+        showToast("存档码或链接格式无效，请检查后重试");
+        return;
+      }
+      mastered = dec;
+      saveProgress(`已成功恢复 ${mastered.size} 项职业精通记录！`);
+      renderAll();
+      document.getElementById("sync-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ v: 1, exportedAt: new Date().toISOString(), mastered: [...mastered].sort((a, b) => a - b) }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `dq7r-jobs-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("已导出 JSON 备份文件");
+    });
+    document.getElementById("input-import-json").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(String(reader.result));
+          if (!obj || !Array.isArray(obj.mastered)) throw new Error("bad");
+          mastered = new Set(obj.mastered.filter(n => Number.isInteger(n) && n >= 1 && n <= TOTAL_BITS));
+          saveProgress(`已从 JSON 恢复 ${mastered.size} 项精通记录！`);
+          renderAll();
+          document.getElementById("sync-modal").classList.add("hidden");
+        } catch {
+          showToast("JSON 文件格式不正确");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      if (!confirm("确定要清空全部 5 名角色的职业精通记录吗？（不影响小徽章和迷宫地图存档）")) return;
+      mastered.clear();
+      saveProgress("已清空全部转职精通记录");
+      renderAll();
+      document.getElementById("sync-modal").classList.add("hidden");
+    });
+
+    // Boot
+    initTheme();
+    loadProgress();
+    renderUnlockTable();
+    renderGrindTable();
+    renderAll();
+  </script>
+</body>
+</html>
